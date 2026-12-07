@@ -227,6 +227,8 @@ export interface DevsecopsSessionState {
   posture: LivePosture;
   evidence: Record<ControlId, EvidencePacket>;
   signoffs: Partial<Record<ControlId, SignoffRecord>>;
+  /** Per control: signed off AND the signed digest still equals the live digest. */
+  signoffCurrent: Record<ControlId, boolean>;
   /** Percent of controls whose signed digest still equals the live digest. */
   readinessPct: number;
   prLog: PrAdmissionRecord[];

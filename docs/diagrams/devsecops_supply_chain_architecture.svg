@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 760" font-family="Inter, system-ui, -apple-system, sans-serif">
+  <rect width="1180" height="760" fill="#f8fafc" />
+  <text x="36" y="40" fill="#0f172a" font-size="20" font-weight="700">Cloud-Native DevSecOps &amp; Continuous GRC — Workbench 3 Architecture (&lt; $10/mo)</text>
+  <text x="36" y="62" fill="#64748b" font-size="12.5">Route: new-lab.0trust.dev/devsecops-supply-chain · Repo: c2pig/0trust-devsecops-supply-chain · Cloud Run zerotrust-lab-devsecops (min_instance_count = 0)</text>
+
+  <rect x="36" y="82" width="1108" height="58" rx="8" fill="#0f172a" />
+  <text x="56" y="106" fill="#ffffff" font-size="13" font-weight="700">Plane 1 · Edge Zero Trust Front Door: Cloudflare Access (Okta 12h) → 0trust-lab-router → Cloudflare Pages SPA (Split View)</text>
+  <text x="56" y="126" fill="#94a3b8" font-size="11" font-family="monospace">X-Verified-User-* · X-Lab-Router-Secret · W3C traceparent · /api/devsecops-supply-chain/{state,reports,pr,posture,policy,grc/signoff,rekor/anchor,reset}</text>
+
+  <rect x="36" y="156" width="540" height="64" rx="10" fill="#dbeafe" stroke="#93c5fd" stroke-width="1.5" />
+  <text x="54" y="182" fill="#1e3a8a" font-size="13" font-weight="700">Left · Op/Eng Task Screen (emits Good + Bad events only)</text>
+  <text x="54" y="202" fill="#1e40af" font-size="11">Jordan Lee · GitHub PR Runner (6 fixture PRs) · Rohan Verma · Config Console</text>
+  <rect x="604" y="156" width="540" height="64" rx="10" fill="#d1fae5" stroke="#6ee7b7" stroke-width="1.5" />
+  <text x="622" y="182" fill="#064e3b" font-size="13" font-weight="700">Right · Security Control Plane (zero Evaluate / Inject triggers · zero tours)</text>
+  <text x="622" y="202" fill="#065f46" font-size="11">Aikido + OPA Admission (Rego toggles) · Vanta/Drata GRC (sign-off, Rekor)</text>
+
+  <rect x="36" y="240" width="540" height="236" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+  <text x="52" y="266" fill="#0f172a" font-size="14" font-weight="700">Plane 2 · CI/CD Scanner, OPA Gate &amp; Attestation</text>
+  <text x="52" y="284" fill="#475569" font-size="11" font-family="monospace">zerotrust-lab-devsecops · server/engine/devsecopsEngine.ts</text>
+  <rect x="54" y="296" width="504" height="40" rx="6" fill="#f1f5f9" stroke="#cbd5e1" />
+  <text x="66" y="313" fill="#334155" font-size="11" font-weight="600">Emulated scanners (deterministic fixtures)</text>
+  <text x="66" y="328" fill="#334155" font-size="10.5">CycloneDX SBOM · Gitleaks · Checkov · CycloneDX AI-BOM — no binaries bundled</text>
+  <rect x="54" y="344" width="504" height="40" rx="6" fill="#eff6ff" stroke="#bfdbfe" />
+  <text x="66" y="361" fill="#1e40af" font-size="11" font-weight="600">OPA / Rego WASM · policies/admission.rego (REAL)</text>
+  <text x="66" y="376" fill="#1e40af" font-size="10.5">require_pinned_sha · block_secrets · block_public_acl · require_pinned_aibom · OIDC provenance</text>
+  <rect x="54" y="392" width="504" height="40" rx="6" fill="#ecfdf5" stroke="#a7f3d0" />
+  <text x="66" y="409" fill="#065f46" font-size="11" font-weight="600">GCP Cloud KMS ECDSA P-256 (REAL · kr-devsecops)</text>
+  <text x="66" y="424" fill="#065f46" font-size="10.5">ES256 attestation JWS · offline P-256 double when sandboxed / CI</text>
+  <rect x="54" y="438" width="504" height="30" rx="6" fill="#fffbeb" stroke="#fde68a" />
+  <text x="66" y="455" fill="#92400e" font-size="11" font-weight="600">Sigstore Rekor (optional · non-blocking)</text>
+  <text x="66" y="470" fill="#92400e" font-size="10.5">synthetic identity jordan.lee@fincore.example only · zero visitor PII</text>
+  <rect x="604" y="240" width="540" height="236" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+  <text x="620" y="266" fill="#0f172a" font-size="14" font-weight="700">Plane 3 · Live Posture &amp; Fail-Closed GRC Gate</text>
+  <text x="620" y="284" fill="#475569" font-size="11" font-family="monospace">server/engine/devsecopsEngine.ts · signOffControl()</text>
+  <rect x="622" y="296" width="504" height="40" rx="6" fill="#f1f5f9" stroke="#cbd5e1" />
+  <text x="634" y="313" fill="#334155" font-size="11" font-weight="600">Cloud posture (IAM_MFA_BYPASS · BACKUP_WORM_DISABLED · PII_UNMASKED)</text>
+  <text x="634" y="328" fill="#334155" font-size="10.5">live observed state vs approved baseline, per session</text>
+  <rect x="622" y="344" width="504" height="40" rx="6" fill="#eff6ff" stroke="#bfdbfe" />
+  <text x="634" y="361" fill="#1e40af" font-size="11" font-weight="600">Clause mapper</text>
+  <text x="634" y="376" fill="#1e40af" font-size="10.5">BNM RMiT · ISO/IEC 27001:2022 · NIST CSF 2.0</text>
+  <rect x="622" y="392" width="504" height="40" rx="6" fill="#fef2f2" stroke="#fecaca" />
+  <text x="634" y="409" fill="#991b1b" font-size="11" font-weight="600">SHA-256 evidence digest (WebCrypto, canonical JSON)</text>
+  <text x="634" y="424" fill="#991b1b" font-size="10.5">submitted digest ≠ live digest → 409 EVIDENCE_DRIFT_MISMATCH</text>
+  <rect x="622" y="438" width="504" height="30" rx="6" fill="#ecfdf5" stroke="#a7f3d0" />
+  <text x="634" y="455" fill="#065f46" font-size="11" font-weight="600">Signed sign-off</text>
+  <text x="634" y="470" fill="#065f46" font-size="10.5">match → 200 + KMS attestation · readiness = signed ∧ digest-current</text>
+
+  <rect x="36" y="496" width="1108" height="92" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+  <text x="54" y="522" fill="#0f172a" font-size="14" font-weight="700">Plane 4 · State &amp; Observability</text>
+  <text x="54" y="544" fill="#475569" font-size="11" font-family="monospace">Firestore Native (default) · lab:devsecops:&lt;sid&gt; · 1h TTL (kv_state.expireAt) · hash-chained admission log, attestations, posture + evidence</text>
+  <text x="54" y="564" fill="#475569" font-size="11" font-family="monospace">Grafana Cloud OTLP (/v1/traces, /v1/logs) · W3C traceparent end to end · Pages Functions fallback = TS mirror of admission.rego (parity-tested vs WASM)</text>
+
+  <rect x="36" y="608" width="1108" height="118" rx="10" fill="#fff7ed" stroke="#fed7aa" stroke-width="1.5" />
+  <text x="54" y="634" fill="#9a3412" font-size="13" font-weight="700">Real vs. Emulated boundary</text>
+  <text x="54" y="656" fill="#7c2d12" font-size="11.5">REAL: OPA/Rego compiled WASM · GCP Cloud KMS ECDSA P-256 signing · SHA-256 evidence digests · fail-closed 409 gate · optional Sigstore Rekor.</text>
+  <text x="54" y="676" fill="#7c2d12" font-size="11.5">EMULATED (deterministic fixtures): syft SBOM, Gitleaks, Checkov and AI-BOM scanner runs; per-session cloud posture (no real tenant resources are mutated).</text>
+  <text x="54" y="696" fill="#7c2d12" font-size="11.5">Infra: infra/terraform (tfstate gs://0trust-dev-tfstate · labs/devsecops-supply-chain) · deployer SA sa-deploy-devsecops-sc via WIF OIDC · merges deploy through GitHub Actions only.</text>
+  <text x="54" y="716" fill="#7c2d12" font-size="11.5">Router: 0trust.dev workers/lab-router NEW_LAB_ROUTES[devsecops-supply-chain] · CLOUD_RUN_ORIGIN_DEVSECOPS_SUPPLY_CHAIN (empty until first Cloud Run deploy).</text>
+</svg>

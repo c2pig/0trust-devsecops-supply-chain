@@ -61,6 +61,7 @@ export async function createDefaultSessionState(sessionId: string): Promise<Devs
     posture: { ...BASELINE_POSTURE },
     evidence: await collectEvidence(BASELINE_POSTURE, 1),
     signoffs: {},
+    signoffCurrent: { IAM_MFA_BYPASS: false, BACKUP_WORM_DISABLED: false, PII_UNMASKED: false },
     readinessPct: 0,
     prLog: [],
     attestations: [],
@@ -83,7 +84,7 @@ export async function loadSessionState(kv: StateStore | undefined, sessionId: st
   if (!raw) return createDefaultSessionState(sessionId);
   try {
     const parsed = JSON.parse(raw) as DevsecopsSessionState;
-    if (!parsed?.policies || !parsed.posture || !parsed.evidence) return createDefaultSessionState(sessionId);
+    if (!parsed?.policies || !parsed.posture || !parsed.evidence || !parsed.signoffCurrent) return createDefaultSessionState(sessionId);
     return parsed;
   } catch {
     return createDefaultSessionState(sessionId);
@@ -100,7 +101,9 @@ async function recompute(state: DevsecopsSessionState): Promise<void> {
   let ok = 0;
   for (const c of CONTROLS) {
     const s = state.signoffs[c.id];
-    if (s && s.digest === (await controlDigest(c.id, state.posture))) ok++;
+    const current = Boolean(s && s.digest === (await controlDigest(c.id, state.posture)));
+    state.signoffCurrent[c.id] = current;
+    if (current) ok++;
   }
   state.readinessPct = Math.round((ok / CONTROLS.length) * 100);
   const { m1, m2, m3, m4 } = state.missionAudit;
