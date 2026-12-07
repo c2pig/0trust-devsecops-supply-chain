@@ -137,8 +137,11 @@ export class AttestationSigner {
             }
           }
         }
-      } catch {
-        // fall through to the offline double
+      } catch (err) {
+        console.warn('[attestation] Cloud KMS init failed, using offline double:', err instanceof Error ? err.message : 'unknown');
+      }
+      if (this.mode !== 'gcp-cloud-kms') {
+        console.warn('[attestation] GCP_KMS_KEY_VERSION is set but signer fell back to ephemeral-p256-sandbox');
       }
     }
     const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
