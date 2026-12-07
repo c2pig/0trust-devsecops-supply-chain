@@ -33,10 +33,19 @@ module "devsecops_pages" {
 # Plane 2 · GCP Cloud KMS (ECDSA P-256 · ~$0.06/mo)
 # Signs PR-admission and GRC sign-off attestations (Cosign-style, keyless via WIF/SA IAM).
 # ==============================================================================
+# Only this lab uses Cloud KMS, so the lab stack enables the API. Left enabled on destroy.
+resource "google_project_service" "cloudkms" {
+  project            = var.gcp_project_id
+  service            = "cloudkms.googleapis.com"
+  disable_on_destroy = false
+}
+
 resource "google_kms_key_ring" "devsecops" {
   project  = var.gcp_project_id
   name     = "kr-devsecops"
   location = var.gcp_region
+
+  depends_on = [google_project_service.cloudkms]
 }
 
 resource "google_kms_crypto_key" "attestation_signer" {
