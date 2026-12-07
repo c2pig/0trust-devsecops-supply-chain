@@ -12,4 +12,4 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: c2pig/0trust.dev/.github/workflows/reusable-diagram-check.yml@a69c5c0c46399cc6507291f4c111dfec526dd5fc # main
+    uses: c2pig/0trust.dev/.github/workflows/reusable-lab-diagram-check.yml@14e510b519d599eeec0e8c2d6b3e654fd1a2d5c3 # main
