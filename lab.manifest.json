@@ -1,0 +1,48 @@
+{
+  "id": "devsecops-supply-chain",
+  "title": "Cloud-Native DevSecOps & Continuous GRC",
+  "domainLabel": "DevSecOps & Supply Chain",
+  "description": "Gate poisoned PRs with OPA/Rego WASM and KMS-signed attestations, then keep audit evidence honest with a fail-closed 409 drift gate mapped to BNM RMiT, ISO/IEC 27001:2022 and NIST CSF 2.0.",
+  "repo": "c2pig/0trust-devsecops-supply-chain",
+  "routePath": "/devsecops-supply-chain",
+  "apiPrefix": "/api/devsecops-supply-chain",
+  "standaloneUrl": "https://new-lab.0trust.dev/devsecops-supply-chain",
+  "localDevPort": 5186,
+  "archetype": "B+C",
+  "seats": [
+    {
+      "id": "ops",
+      "persona": "Jordan Lee / Rohan Verma",
+      "roleLabel": "Op/Eng \u00b7 PR Runner & Cloud Config Console",
+      "appLabel": "GitHub PR Runner + Multi-Cloud Console"
+    },
+    {
+      "id": "sec",
+      "persona": "Alex Rivera",
+      "roleLabel": "AppSec & GRC Engineer (You)",
+      "appLabel": "OPA Admission Gate + Continuous GRC"
+    }
+  ],
+  "apiEndpoints": [
+    "/api/devsecops-supply-chain/state",
+    "/api/devsecops-supply-chain/reports",
+    "/api/devsecops-supply-chain/pr",
+    "/api/devsecops-supply-chain/posture",
+    "/api/devsecops-supply-chain/policy",
+    "/api/devsecops-supply-chain/grc/signoff",
+    "/api/devsecops-supply-chain/rekor/anchor",
+    "/api/devsecops-supply-chain/reset"
+  ],
+  "kvPrefixes": [
+    "lab:devsecops:"
+  ],
+  "infraDependencies": [
+    "managed-infrastructure/modules/cloudflare-pages-lab",
+    "managed-infrastructure/modules/cloud-run-lab",
+    "0trust-lab-router (new-lab.0trust.dev/*)"
+  ],
+  "diagrams": {
+    "localArchitectureMd": "docs/ARCHITECTURE.md",
+    "zoominSvg": "docs/diagrams/devsecops_supply_chain_architecture.svg"
+  }
+}

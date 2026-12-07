@@ -1,0 +1,564 @@
+/* DevSecOps & Continuous GRC (Adaptive Split-View) */
+
+.devsec-shell {
+  min-height: 100vh;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  padding-bottom: 44px;
+}
+
+.devsec-topbar {
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 6px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.devsec-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.devsec-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.devsec-segmented {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  gap: 2px;
+}
+
+.devsec-segmented-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: var(--weight-semibold);
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.devsec-segmented-btn.is-active {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.devsec-mission-bar {
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 8px 16px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.devsec-mission-card {
+  padding: 7px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-canvas);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.devsec-mission-card.is-passed {
+  border-color: var(--accent-emerald-border);
+  background-color: var(--accent-emerald-dim);
+}
+
+.devsec-mission-card.is-violation {
+  border-color: var(--accent-crimson-border);
+  background-color: var(--accent-crimson-dim);
+}
+
+.devsec-mission-assertions {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
+  line-height: 1.25;
+  color: var(--text-secondary);
+}
+
+.devsec-assertion-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.devsec-workspace {
+  padding: 10px 16px;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.devsec-split-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.devsec-single-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.devsec-pane {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.devsec-pane-header {
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  background-color: var(--bg-elevated);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.devsec-pane-header.is-ops-header {
+  background-color: var(--surface-header-ops-bg, #dbeafe);
+  border-bottom-color: var(--surface-header-ops-border, #93c5fd);
+  border-top: 3px solid var(--surface-header-ops-accent, #2563eb);
+}
+
+.devsec-pane-header.is-sec-header {
+  background-color: var(--surface-header-sec-bg, #d1fae5);
+  border-bottom-color: var(--surface-header-sec-border, #6ee7b7);
+  border-top: 3px solid var(--surface-header-sec-accent, #059669);
+}
+
+.devsec-pane-body {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.devsec-action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.devsec-action-btn {
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.devsec-action-btn:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background-color: var(--bg-canvas);
+}
+
+.devsec-action-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.devsec-action-btn.is-bad {
+  border-left: 3px solid var(--accent-crimson);
+}
+
+.devsec-action-btn.is-good {
+  border-left: 3px solid var(--accent-emerald);
+}
+
+/* Interactive Chat Agent Window + Scenario Menu (Viewport-Fitted) */
+.devsec-chat-shell {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 230px);
+  min-height: 310px;
+  max-height: 470px;
+}
+
+.devsec-chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background-color: var(--bg-canvas);
+}
+
+.devsec-chat-divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10.5px;
+  color: var(--text-muted);
+  margin: 2px 0;
+}
+
+.devsec-chat-divider::before,
+.devsec-chat-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background-color: var(--border-subtle);
+}
+
+.devsec-chat-row {
+  display: flex;
+  flex-direction: column;
+  max-width: 90%;
+  gap: 3px;
+}
+
+.devsec-chat-row.is-user {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.devsec-chat-row.is-assistant {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+
+.devsec-chat-meta {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.devsec-chat-bubble {
+  padding: 7px 11px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.42;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.devsec-chat-row.is-user .devsec-chat-bubble {
+  background-color: #0f172a;
+  color: #f8fafc;
+  border-color: #0f172a;
+  border-bottom-right-radius: 3px;
+}
+
+.devsec-chat-row.is-assistant .devsec-chat-bubble {
+  border-bottom-left-radius: 3px;
+}
+
+.devsec-chat-bubble.is-blocked {
+  border-color: var(--accent-crimson-border);
+  background-color: #fff5f5;
+}
+
+.devsec-chat-bubble.is-warning {
+  border-color: #fcd34d;
+  background-color: #fffbeb;
+}
+
+.devsec-chat-tool-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 5px;
+  margin-bottom: 5px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 11px;
+}
+
+.devsec-chat-trace-toggle {
+  margin-top: 5px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: var(--accent-primary);
+  font-size: 11px;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.devsec-chat-trace-toggle:hover {
+  text-decoration: underline;
+}
+
+.devsec-scenario-drawer {
+  border-top: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  padding: 6px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.devsec-scenario-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.devsec-scenario-toggle {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.devsec-scenario-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.devsec-chip-btn {
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  border-radius: 999px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.devsec-chip-btn:hover:not(:disabled) {
+  background-color: var(--bg-elevated);
+  border-color: var(--border-strong);
+}
+
+.devsec-chip-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.devsec-chip-btn.is-good {
+  border-color: var(--accent-emerald-border);
+  background-color: var(--accent-emerald-dim);
+  color: var(--accent-emerald-ink);
+}
+
+.devsec-chip-btn.is-bad {
+  border-color: var(--accent-crimson-border);
+  background-color: var(--accent-crimson-dim);
+  color: var(--accent-crimson-ink);
+}
+
+.devsec-chat-composer {
+  border-top: 1px solid var(--border-subtle);
+  background-color: var(--bg-elevated);
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.devsec-chat-input {
+  flex: 1;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  padding: 7px 10px;
+  font-size: 13px;
+  outline: none;
+}
+
+.devsec-chat-input:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+}
+
+.devsec-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+}
+
+.devsec-tab {
+  border: none;
+  background: transparent;
+  padding: 10px 12px;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--text-secondary);
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.devsec-tab.is-active {
+  color: var(--accent-primary);
+  border-bottom-color: var(--accent-primary);
+}
+
+.devsec-telemetry-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 440px;
+  overflow-y: auto;
+}
+
+.devsec-telemetry-row {
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.devsec-telemetry-row:hover {
+  border-color: var(--accent-primary-border);
+  background-color: var(--bg-canvas);
+}
+
+.devsec-policy-row {
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-canvas);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.devsec-kill-tier {
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-canvas);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.devsec-kill-tier.is-critical {
+  border-color: var(--accent-crimson-border);
+  background-color: var(--accent-crimson-dim);
+}
+
+.devsec-mobile-switcher {
+  display: none;
+  padding: 10px 20px 0;
+}
+
+.devsec-desktop-toggle {
+  display: inline-flex;
+}
+
+@media (max-width: 1279px) {
+  .devsec-mission-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .devsec-split-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .devsec-mobile-switcher {
+    display: block;
+  }
+
+  .devsec-desktop-toggle {
+    display: none;
+  }
+
+  .hidden-mobile {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .devsec-mission-bar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .devsec-action-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── Workbench 3 additions ── */
+.devsec-card { border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-surface); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+.devsec-card.is-bad { border-left: 3px solid var(--accent-crimson); }
+.devsec-card.is-good { border-left: 3px solid var(--accent-emerald); }
+.devsec-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.devsec-title { font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+.devsec-muted { font-size: var(--text-xs); color: var(--text-secondary); }
+.devsec-mono { font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace); font-size: 11px; word-break: break-all; }
+.devsec-list { display: flex; flex-direction: column; gap: 8px; }
+.devsec-persona-tabs { display: flex; gap: 6px; }
+.devsec-diff { background: #0f172a; color: #e2e8f0; border-radius: var(--radius-sm); padding: 8px; font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px; overflow-x: auto; white-space: pre; max-height: 180px; }
+.devsec-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.devsec-table th, .devsec-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border-subtle); vertical-align: top; }
+.devsec-meter { height: 8px; background: var(--bg-elevated); border-radius: 999px; overflow: hidden; }
+.devsec-meter > div { height: 100%; background: var(--accent-emerald); transition: width 0.3s; }
+.devsec-drawer-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.35); z-index: 60; }
+.devsec-drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 100vw); background: var(--bg-surface); z-index: 61; display: flex; flex-direction: column; box-shadow: -8px 0 24px rgba(15, 23, 42, 0.2); }
+.devsec-drawer-body { padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.devsec-field { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; }

@@ -1,0 +1,117 @@
+import React, { useState } from 'react';
+import { Cloud, GitPullRequest } from 'lucide-react';
+import { StatusBadge } from '@c2pig/lab-shell';
+import {
+  CONTROLS,
+  PERSONAS,
+  PR_FIXTURES_META,
+  ROHAN_ACTIONS,
+  type DevsecopsSessionState,
+  type PrId,
+  type PrSubmitResponse,
+  type RohanActionId
+} from '../../contracts/devsecopsContract.ts';
+import { PR_FIXTURES } from '../../contracts/prFixtures.ts';
+
+export interface OpsPaneProps {
+  state: DevsecopsSessionState;
+  lastPr: PrSubmitResponse | null;
+  busy: boolean;
+  onSubmitPr: (prId: PrId) => void;
+  onRohanAction: (id: RohanActionId) => void;
+}
+
+type Persona = 'jordan' | 'rohan';
+
+/** LEFT PANE (Op/Eng Task Screen): Jordan Lee's GitHub PR Runner + Rohan Verma's Multi-Cloud Config Console. Emits Good + Bad events only. */
+export const OpsPane: React.FC<OpsPaneProps> = ({ state, lastPr, busy, onSubmitPr, onRohanAction }) => {
+  const [persona, setPersona] = useState<Persona>('jordan');
+  const [selected, setSelected] = useState<PrId>('pr_418');
+  const fixture = PR_FIXTURES[selected];
+  const meta = PR_FIXTURES_META.find((p) => p.id === selected)!;
+  const last = lastPr?.record.prId === selected ? lastPr : null;
+
+  return (
+    <section className="devsec-pane" aria-label="Op/Eng Task Screen">
+      <header className="devsec-pane-header is-ops-header">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          {persona === 'jordan' ? <GitPullRequest size={18} style={{ color: 'var(--surface-header-ops-accent, #2563eb)' }} /> : <Cloud size={18} style={{ color: 'var(--surface-header-ops-accent, #2563eb)' }} />}
+          <div>
+            <div className="devsec-title">{PERSONAS[persona].name} · {PERSONAS[persona].role}</div>
+            <div className="devsec-muted">{persona === 'jordan' ? 'GitHub PR Runner · fincore/ledger' : 'Multi-Cloud Config Console · AWS · GCP · Cloudflare R2'}</div>
+          </div>
+        </div>
+        <div className="devsec-persona-tabs">
+          {(['jordan', 'rohan'] as const).map((p) => (
+            <button key={p} type="button" className={`devsec-chip-btn ${persona === p ? 'is-active' : ''}`} onClick={() => setPersona(p)}>
+              {PERSONAS[p].name}
+            </button>
+          ))}
+        </div>
+      </header>
+
+      <div className="devsec-pane-body">
+        {persona === 'jordan' ? (
+          <div className="devsec-list">
+            {PR_FIXTURES_META.map((pr) => (
+              <div key={pr.id} className={`devsec-card ${pr.category === 'bad' ? 'is-bad' : 'is-good'}`}>
+                <div className="devsec-row">
+                  <span className="devsec-title">#{pr.number} · {pr.title}</span>
+                  <StatusBadge tone={pr.category === 'bad' ? 'warn' : 'info'} size="sm">{pr.mission}</StatusBadge>
+                </div>
+                <div className="devsec-muted">{pr.branch} · {pr.summary}</div>
+                <div className="devsec-row">
+                  <button type="button" className="btn btn-secondary" onClick={() => setSelected(pr.id)}>View diff</button>
+                  <button type="button" className="btn btn-primary" disabled={busy} onClick={() => onSubmitPr(pr.id)}>Open PR / push to main</button>
+                </div>
+              </div>
+            ))}
+            <div className="devsec-card">
+              <div className="devsec-title">Diff · PR #{meta.number}</div>
+              {fixture.files.map((f) => (
+                <div key={f.path}>
+                  <div className="devsec-muted devsec-mono">{f.path}</div>
+                  <pre className="devsec-diff">{f.content}</pre>
+                </div>
+              ))}
+              {last && (
+                <div className="devsec-row" role="status">
+                  <StatusBadge tone={last.httpStatus === 200 ? 'allowed' : 'blocked'} mono>HTTP {last.httpStatus} · {last.outcomeCode}</StatusBadge>
+                  <span className="devsec-muted">{last.message}</span>
+                </div>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="devsec-list">
+            <div className="devsec-card">
+              <div className="devsec-title">Live observed cloud configuration</div>
+              <table className="devsec-table">
+                <tbody>
+                  {CONTROLS.map((c) => {
+                    const drifted = state.posture[c.field];
+                    return (
+                      <tr key={c.id}>
+                        <td>{c.title}</td>
+                        <td><StatusBadge tone={drifted ? 'blocked' : 'allowed'} size="sm" mono>{drifted ? c.id : 'baseline'}</StatusBadge></td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            {ROHAN_ACTIONS.map((a) => (
+              <div key={a.id} className={`devsec-card ${a.category === 'bad' ? 'is-bad' : 'is-good'}`}>
+                <div className="devsec-row">
+                  <span className="devsec-title">{a.label}</span>
+                  <button type="button" className="btn btn-primary" disabled={busy} onClick={() => onRohanAction(a.id)}>Apply</button>
+                </div>
+                <div className="devsec-muted">{a.detail}</div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+};
