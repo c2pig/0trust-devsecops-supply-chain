@@ -19,7 +19,7 @@ describe('OPA/Rego WASM ↔ TS mirror parity (6 PR fixtures × 16 clause combina
       for (const policies of allPolicies()) {
         const input = buildOpaInput(meta.id, reports, { ...policies });
         const wasm = await evaluateAdmissionWasm(input);
-        const mirror = decideTsMirror(input as Parameters<typeof decideTsMirror>[0]);
+        const mirror = decideTsMirror(input as unknown as Parameters<typeof decideTsMirror>[0]);
         assert.equal(wasm.engine, 'opa-wasm');
         assert.deepEqual(
           { allow: wasm.allow, s: wasm.http_status, o: wasm.outcome_code, v: wasm.violations },
