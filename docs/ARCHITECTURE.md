@@ -63,3 +63,7 @@ Mappings are illustrative for the lab; confirm RMiT paragraph numbers with the c
 ## Infrastructure (`infra/terraform`)
 
 State `gs://0trust-dev-tfstate` prefix `labs/devsecops-supply-chain`. Pages project `0trust-devsecops-supply-chain`; Cloud Run `zerotrust-lab-devsecops` (`lab_slug = "devsecops"`, `min_instance_count = 0`); KMS ring `kr-devsecops` / key `key-attestation-es256` with `roles/cloudkms.signerVerifier` for `sa-lab-devsecops` only. Deployer identity: `sa-deploy-devsecops-sc` (WIF OIDC; defined in `managed-infrastructure`). `terraform apply` and deploys run only in GitHub Actions.
+
+## Decision events (telemetry)
+
+On Cloud Run the handler writes one `afi.event/v1` JSON line to stdout per decision (`admission.decided`, `posture.changed`, `grc.signoff`) with ids, reason code, decision and HTTP status only (`services/telemetry/decisionEvent.ts`). The platform log sink routes these to the BigQuery `telemetry` dataset and Grafana reads the same body. It is operational telemetry, not audit evidence: attestations stay in the signed path.
