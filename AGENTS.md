@@ -1,4 +1,4 @@
-# DevSecOps & Supply Chain (`0trust-devsecops-supply-chain` — `new-lab.0trust.dev/devsecops-supply-chain`)
+# DevSecOps & Supply Chain (`0trust-devsecops-supply-chain` — `lab.0trust.dev/devsecops-supply-chain`)
 Local: `docs/ARCHITECTURE.md`, `docs/diagrams/devsecops_supply_chain_architecture.svg` (enforced by `.github/workflows/diagram-check.yml`).
 Global sync targets in `c2pig/0trust.dev`: `docs/WORKBENCHES_2_3_4_ARCHITECTURE.md`, `docs/ARCHITECTURE.md`, `docs/diagrams/platform_capability_zoomin.svg` (when `lab.manifest.json`, `/api/devsecops-supply-chain/*` endpoints, `lab:devsecops:` KV prefixes, Rego clauses, or the GRC 409 gate boundary change).
 Follow `0trust.dev/AGENTS.md` for scoped diagram sync and PR/merge rules.

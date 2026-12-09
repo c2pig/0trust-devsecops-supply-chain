@@ -19,7 +19,8 @@ jobs:
     permissions:
       contents: read
       packages: read
-    uses: c2pig/0trust.dev/.github/workflows/reusable-lab-ci.yml@0418c77981f036ba5445a9798b20d4fdf74b48c2 # main
+    uses: c2pig/0trust.dev/.github/workflows/reusable-lab-ci.yml@ec5670cefd3afb54aa8d954c392d05de9f9dcdb1 # main
     with:
+      forbid_lab_host_names: true
       opa_version: v1.3.0
       prebuild_command: npm run build:policy

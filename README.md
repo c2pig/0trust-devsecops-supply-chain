@@ -1,6 +1,6 @@
 # 0trust-devsecops-supply-chain
 
-Workbench 3 · Cloud-Native DevSecOps & Continuous GRC — `https://new-lab.0trust.dev/devsecops-supply-chain`.
+Workbench 3 · Cloud-Native DevSecOps & Continuous GRC — `https://lab.0trust.dev/devsecops-supply-chain`.
 Consolidates Legacy Lab 4 (`devsecops-gatekeeper`) and Lab 8 (`grc-compliance`). See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ```bash
