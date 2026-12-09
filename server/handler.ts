@@ -9,6 +9,7 @@ import {
   type PrId,
   type RohanActionId
 } from '../src/contracts/devsecopsContract.ts';
+import { buildDecisionEvent, emitDecisionEvent } from '../services/telemetry/decisionEvent.ts';
 import { runAllScanners } from '../services/scanners/emulated.ts';
 import type { AttestationEnv } from '../services/shared/attestation.ts';
 import {
@@ -23,7 +24,7 @@ import {
   type EngineDeps
 } from './engine/devsecopsEngine.ts';
 
-export type DevsecopsEnv = BaseCloudRunEnv & AttestationEnv;
+export type DevsecopsEnv = BaseCloudRunEnv & AttestationEnv & { K_SERVICE?: string };
 export type DepsFactory = (env: DevsecopsEnv) => EngineDeps;
 
 const NO_STORE = { 'Cache-Control': 'no-store' };
@@ -59,6 +60,8 @@ export async function handleDevsecopsRequest(request: Request, env: DevsecopsEnv
   const headers = { ...NO_STORE, traceparent: trace.traceparent };
   const state = await loadSessionState(env.STATE_KV, parsed.sessionId);
   const deps = makeDeps(env);
+  const decide = (type: string, system: string, action: string, httpStatus: number, outcomeCode: string) =>
+    emitDecisionEvent(buildDecisionEvent({ type, system, action, sessionId: parsed.sessionId, traceparent: trace.traceparent, httpStatus, outcomeCode }), env);
 
   switch (path) {
     case '/reset': {
@@ -77,6 +80,7 @@ export async function handleDevsecopsRequest(request: Request, env: DevsecopsEnv
       if (!PR_FIXTURES_META.some((p) => p.id === prId)) return Response.json({ error: 'INVALID_PR_ID', prId }, { status: 400 });
       const result = await submitPr(state, prId, trace.traceparent, deps);
       await saveSessionState(env.STATE_KV, result.state);
+      decide('admission.decided', 'opa-admission', 'pr.submit', result.httpStatus, result.outcomeCode);
       return Response.json(result, { status: result.httpStatus, headers });
     }
     case '/posture': {
@@ -84,6 +88,7 @@ export async function handleDevsecopsRequest(request: Request, env: DevsecopsEnv
       if (!ROHAN_ACTIONS.some((a) => a.id === actionId)) return Response.json({ error: 'INVALID_ACTION_ID', actionId }, { status: 400 });
       const { state: next, event } = await applyRohanAction(state, actionId, trace.traceparent);
       await saveSessionState(env.STATE_KV, next);
+      decide('posture.changed', 'cloud-posture', 'posture.change', 200, event.outcomeCode);
       return Response.json({ httpStatus: 200, outcomeCode: event.outcomeCode, event, state: next }, { headers });
     }
     case '/grc/signoff': {
@@ -92,6 +97,7 @@ export async function handleDevsecopsRequest(request: Request, env: DevsecopsEnv
       if (!CONTROLS.some((c) => c.id === controlId)) return Response.json({ error: 'INVALID_CONTROL_ID', controlId }, { status: 400 });
       const result = await signOffControl(state, controlId, digest, trace.traceparent, deps);
       await saveSessionState(env.STATE_KV, result.state);
+      decide('grc.signoff', 'grc-gate', 'control.signoff', result.httpStatus, result.outcomeCode);
       return Response.json(result, { status: result.httpStatus, headers });
     }
     case '/rekor/anchor': {
