@@ -1,6 +1,6 @@
 # Workbench 3 · Cloud-Native DevSecOps & Continuous GRC — Architecture
 
-- **Repo:** `c2pig/0trust-devsecops-supply-chain` · **Route:** `https://new-lab.0trust.dev/devsecops-supply-chain` · **API:** `/api/devsecops-supply-chain/*`
+- **Repo:** `c2pig/0trust-devsecops-supply-chain` · **Route:** `https://lab.0trust.dev/devsecops-supply-chain` · **API:** `/api/devsecops-supply-chain/*`
 - **Consolidates:** Legacy Lab 4 (`devsecops-gatekeeper`) + Legacy Lab 8 (`grc-compliance`). Legacy repos and `lab.0trust.dev/*` routes are untouched.
 - **Diagram:** [`diagrams/devsecops_supply_chain_architecture.svg`](diagrams/devsecops_supply_chain_architecture.svg) · Global spec: `0trust.dev/docs/WORKBENCHES_2_3_4_ARCHITECTURE.md` §2.
 
