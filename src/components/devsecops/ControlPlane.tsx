@@ -124,13 +124,14 @@ export const ControlPlane: React.FC<ControlPlaneProps> = ({ state, secName, tab,
               <div key={c.id} className="devsec-card">
                 <div className="devsec-row">
                   <span className="devsec-title">{c.title}</span>
+                  <StatusBadge tone={state.posture[c.field] ? 'blocked' : 'neutral'} size="sm" mono>{state.posture[c.field] ? `Live state drifted: ${c.id}` : 'Live state at baseline'}</StatusBadge>
                   <StatusBadge tone={current ? 'allowed' : 'neutral'} size="sm">{current ? 'Signed off' : 'Awaiting sign-off'}</StatusBadge>
                 </div>
                 <div className="devsec-muted">{c.clauses.rmit} · {c.clauses.iso27001} · {c.clauses.nistCsf}</div>
                 <div className="devsec-muted devsec-mono">Evidence packet gen {ev.generation} · {short(ev.digest)} · collected {new Date(ev.collectedAt).toLocaleTimeString()}</div>
                 <div className="devsec-row">
                   <span className="devsec-mono">{c.id}</span>
-                  <button type="button" className="btn btn-primary" disabled={busy} onClick={() => onSignoff(c.id, ev.digest)}>Sign off control</button>
+                  <button type="button" className="btn btn-primary" disabled={busy} onClick={() => onSignoff(c.id, ev.digest)}>{state.posture[c.field] ? 'Sign off anyway' : 'Sign off control'}</button>
                 </div>
               </div>
             );
