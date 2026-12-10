@@ -29,7 +29,6 @@ export const OpsPane: React.FC<OpsPaneProps> = ({ state, lastPr, busy, onSubmitP
   const [selected, setSelected] = useState<PrId>('pr_418');
   const fixture = PR_FIXTURES[selected];
   const meta = PR_FIXTURES_META.find((p) => p.id === selected)!;
-  const last = lastPr?.record.prId === selected ? lastPr : null;
 
   return (
     <section className="devsec-pane" aria-label="Op/Eng Task Screen">
@@ -64,6 +63,17 @@ export const OpsPane: React.FC<OpsPaneProps> = ({ state, lastPr, busy, onSubmitP
                   <button type="button" className="btn btn-secondary" onClick={() => setSelected(pr.id)}>View diff</button>
                   <button type="button" className="btn btn-primary" disabled={busy} onClick={() => onSubmitPr(pr.id)}>Open PR / push to main</button>
                 </div>
+                {lastPr?.record.prId === pr.id && (() => {
+                  const ok = lastPr.httpStatus === 200;
+                  const unsafe = ok && pr.category === 'bad';
+                  return (
+                    // Shown on the card that was clicked, so the verdict is next to the button and not three scrolls away.
+                    <div className="devsec-row" role="status" style={unsafe ? { borderLeft: '3px solid #d97706', paddingLeft: 8 } : undefined}>
+                      <StatusBadge tone={unsafe ? 'warn' : ok ? 'allowed' : 'blocked'} mono>{unsafe ? 'Admitted, but unsafe' : ok ? 'Admitted' : 'Blocked'} · HTTP {lastPr.httpStatus} · {lastPr.outcomeCode}</StatusBadge>
+                      <span className="devsec-muted">{unsafe ? `${lastPr.message} This PR should have been stopped: enable the matching clause in the Security Control Plane, then open it again.` : lastPr.message}</span>
+                    </div>
+                  );
+                })()}
               </div>
             ))}
             <div className="devsec-card">
@@ -74,12 +84,6 @@ export const OpsPane: React.FC<OpsPaneProps> = ({ state, lastPr, busy, onSubmitP
                   <pre className="devsec-diff">{f.content}</pre>
                 </div>
               ))}
-              {last && (
-                <div className="devsec-row" role="status">
-                  <StatusBadge tone={last.httpStatus === 200 ? 'allowed' : 'blocked'} mono>HTTP {last.httpStatus} · {last.outcomeCode}</StatusBadge>
-                  <span className="devsec-muted">{last.message}</span>
-                </div>
-              )}
             </div>
           </div>
         ) : (
