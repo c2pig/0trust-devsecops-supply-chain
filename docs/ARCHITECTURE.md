@@ -71,3 +71,5 @@ On Cloud Run the handler writes one `afi.event/v1` JSON line to stdout per decis
 ## Operator status route
 
 `GET /api/devsecops-supply-chain/status` reports which parts run for real: `signer` (gcp-cloud-kms or the sandbox), `rekor` (live or offline-double), the Cloud Run `revision` and `allReal`. It returns modes only, never key material or secrets, so a silent fallback is visible without a mission run.
+
+<!-- temporary: checking that pull requests can still merge under the branch rule -->
