@@ -45,6 +45,15 @@ export async function handleDevsecopsRequest(request: Request, env: DevsecopsEnv
     return Response.json(state, { headers: NO_STORE });
   }
 
+  // Operator view: which parts run for real and which run on doubles. Modes only, never key material or credentials.
+  if (path === '/status' && method === 'GET') {
+    const deps = makeDeps(env);
+    const signer = await deps.signer.getMode();
+    const rekor = env.REKOR_LIVE === 'true' ? 'live' : 'offline-double';
+    const revision = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.K_REVISION ?? 'local';
+    return Response.json({ lab: 'devsecops-supply-chain', revision, signer, rekor, allReal: signer === 'gcp-cloud-kms' && rekor === 'live' }, { headers: NO_STORE });
+  }
+
   // Deterministic scanner output for a PR fixture (stateless; used by the forensic drawer).
   if (path === '/reports' && method === 'GET') {
     const prId = url.searchParams.get('pr') as PrId;
