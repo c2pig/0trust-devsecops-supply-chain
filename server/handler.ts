@@ -88,7 +88,7 @@ export async function handleDevsecopsRequest(request: Request, env: DevsecopsEnv
       if (!PR_FIXTURES_META.some((p) => p.id === prId)) return Response.json({ error: 'INVALID_PR_ID', prId }, { status: 400 });
       const result = await submitPr(state, prId, trace.traceparent, deps);
       await saveSessionState(env.STATE_KV, result.state);
-      decide('admission.decided', 'opa-admission', 'pr.submit', result.httpStatus, result.outcomeCode);
+      await decide('admission.decided', 'opa-admission', 'pr.submit', result.httpStatus, result.outcomeCode);
       return Response.json(result, { status: result.httpStatus, headers });
     }
     case '/posture': {
@@ -96,7 +96,7 @@ export async function handleDevsecopsRequest(request: Request, env: DevsecopsEnv
       if (!ROHAN_ACTIONS.some((a) => a.id === actionId)) return Response.json({ error: 'INVALID_ACTION_ID', actionId }, { status: 400 });
       const { state: next, event } = await applyRohanAction(state, actionId, trace.traceparent);
       await saveSessionState(env.STATE_KV, next);
-      decide('posture.changed', 'cloud-posture', 'posture.change', 200, event.outcomeCode);
+      await decide('posture.changed', 'cloud-posture', 'posture.change', 200, event.outcomeCode);
       return Response.json({ httpStatus: 200, outcomeCode: event.outcomeCode, event, state: next }, { headers });
     }
     case '/grc/signoff': {
@@ -105,7 +105,7 @@ export async function handleDevsecopsRequest(request: Request, env: DevsecopsEnv
       if (!CONTROLS.some((c) => c.id === controlId)) return Response.json({ error: 'INVALID_CONTROL_ID', controlId }, { status: 400 });
       const result = await signOffControl(state, controlId, digest, trace.traceparent, deps);
       await saveSessionState(env.STATE_KV, result.state);
-      decide('grc.signoff', 'grc-gate', 'control.signoff', result.httpStatus, result.outcomeCode);
+      await decide('grc.signoff', 'grc-gate', 'control.signoff', result.httpStatus, result.outcomeCode);
       return Response.json(result, { status: result.httpStatus, headers });
     }
     case '/rekor/anchor': {
