@@ -482,8 +482,9 @@
   border: 1px solid var(--border-subtle);
   background-color: var(--bg-canvas);
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  align-items: flex-start;
+  justify-content: flex-start;
+  text-align: left;
   gap: 12px;
 }
 
