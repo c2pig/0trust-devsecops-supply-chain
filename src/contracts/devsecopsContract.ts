@@ -157,12 +157,14 @@ export const CONTROLS: Array<{
   id: ControlId;
   title: string;
   field: keyof LivePosture;
+  /** Plain words for the drifted state, shown instead of the reason code. */
+  driftLabel: string;
   expect: string;
   clauses: { rmit: string; iso27001: string; nistCsf: string };
 }> = [
-  { id: 'IAM_MFA_BYPASS', title: 'Privileged IAM · MFA enforced, no bypass', field: 'mfaBypassEnabled', expect: 'No MFA-bypass exemptions on privileged roles', clauses: { rmit: 'BNM RMiT · Access Control', iso27001: 'ISO/IEC 27001:2022 A.8.5', nistCsf: 'NIST CSF 2.0 PR.AA-03' } },
-  { id: 'BACKUP_WORM_DISABLED', title: 'Backups · R2 Object Lock (WORM) enabled', field: 'wormDisabled', expect: 'COMPLIANCE-mode Object Lock enabled on backup bucket', clauses: { rmit: 'BNM RMiT 10.67', iso27001: 'ISO/IEC 27001:2022 A.8.13', nistCsf: 'NIST CSF 2.0 PR.DS-11' } },
-  { id: 'PII_UNMASKED', title: 'Data · PII masked in analytics export', field: 'piiUnmasked', expect: 'Tokenised / masked PII in analytics exports', clauses: { rmit: 'BNM RMiT · Data Protection', iso27001: 'ISO/IEC 27001:2022 A.8.11', nistCsf: 'NIST CSF 2.0 PR.DS-10' } }
+  { id: 'IAM_MFA_BYPASS', title: 'Privileged IAM · MFA enforced, no bypass', field: 'mfaBypassEnabled', driftLabel: 'MFA bypass granted', expect: 'No MFA-bypass exemptions on privileged roles', clauses: { rmit: 'BNM RMiT · Access Control', iso27001: 'ISO/IEC 27001:2022 A.8.5', nistCsf: 'NIST CSF 2.0 PR.AA-03' } },
+  { id: 'BACKUP_WORM_DISABLED', title: 'Backups · R2 Object Lock (WORM) enabled', field: 'wormDisabled', driftLabel: 'Object Lock turned off', expect: 'COMPLIANCE-mode Object Lock enabled on backup bucket', clauses: { rmit: 'BNM RMiT 10.67', iso27001: 'ISO/IEC 27001:2022 A.8.13', nistCsf: 'NIST CSF 2.0 PR.DS-11' } },
+  { id: 'PII_UNMASKED', title: 'Data · PII masked in analytics export', field: 'piiUnmasked', driftLabel: 'PII unmasked', expect: 'Tokenised / masked PII in analytics exports', clauses: { rmit: 'BNM RMiT · Data Protection', iso27001: 'ISO/IEC 27001:2022 A.8.11', nistCsf: 'NIST CSF 2.0 PR.DS-10' } }
 ];
 
 export interface EvidencePacket {

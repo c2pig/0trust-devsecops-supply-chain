@@ -19,13 +19,14 @@ export interface OpsPaneProps {
   busy: boolean;
   onSubmitPr: (prId: PrId) => void;
   onRohanAction: (id: RohanActionId) => void;
+  persona: Persona;
+  onPersona: (p: Persona) => void;
 }
 
-type Persona = 'jordan' | 'rohan';
+export type Persona = 'jordan' | 'rohan';
 
 /** LEFT PANE (Op/Eng Task Screen): Jordan Lee's GitHub PR Runner + Rohan Verma's Multi-Cloud Config Console. Emits Good + Bad events only. */
-export const OpsPane: React.FC<OpsPaneProps> = ({ state, lastPr, busy, onSubmitPr, onRohanAction }) => {
-  const [persona, setPersona] = useState<Persona>('jordan');
+export const OpsPane: React.FC<OpsPaneProps> = ({ state, lastPr, busy, onSubmitPr, onRohanAction, persona, onPersona: setPersona }) => {
   const [selected, setSelected] = useState<PrId>('pr_418');
   const fixture = PR_FIXTURES[selected];
   const meta = PR_FIXTURES_META.find((p) => p.id === selected)!;
@@ -42,7 +43,7 @@ export const OpsPane: React.FC<OpsPaneProps> = ({ state, lastPr, busy, onSubmitP
         </div>
         <div className="devsec-persona-tabs">
           {(['jordan', 'rohan'] as const).map((p) => (
-            <button key={p} type="button" className={`devsec-chip-btn ${persona === p ? 'is-active' : ''}`} onClick={() => setPersona(p)}>
+            <button key={p} type="button" data-focus={`persona:${p}`} className={`devsec-chip-btn ${persona === p ? 'is-active' : ''}`} onClick={() => setPersona(p)}>
               {PERSONAS[p].name}
             </button>
           ))}
@@ -53,10 +54,10 @@ export const OpsPane: React.FC<OpsPaneProps> = ({ state, lastPr, busy, onSubmitP
         {persona === 'jordan' ? (
           <div className="devsec-list">
             {PR_FIXTURES_META.map((pr) => (
-              <div key={pr.id} className={`devsec-card ${pr.category === 'bad' ? 'is-bad' : 'is-good'}`}>
+              <div key={pr.id} className={`devsec-card ${pr.category === 'bad' ? 'is-bad' : 'is-good'}`} data-focus={`pr:${pr.id}`}>
                 <div className="devsec-row">
                   <span className="devsec-title">#{pr.number} · {pr.title}</span>
-                  <StatusBadge tone={pr.category === 'bad' ? 'warn' : 'info'} size="sm">{pr.mission}</StatusBadge>
+                  <StatusBadge tone={pr.category === 'bad' ? 'warn' : 'info'} size="sm">{pr.mission === 'M1' ? 'Pinned Actions & secrets' : 'IaC & AI-BOM'}</StatusBadge>
                 </div>
                 <div className="devsec-muted">{pr.branch} · {pr.summary}</div>
                 <div className="devsec-row">
@@ -97,7 +98,7 @@ export const OpsPane: React.FC<OpsPaneProps> = ({ state, lastPr, busy, onSubmitP
                     return (
                       <tr key={c.id}>
                         <td>{c.title}</td>
-                        <td><StatusBadge tone={drifted ? 'blocked' : 'allowed'} size="sm" mono>{drifted ? c.id : 'baseline'}</StatusBadge></td>
+                        <td><StatusBadge tone={drifted ? 'blocked' : 'allowed'} size="sm">{drifted ? `Drifted: ${c.driftLabel}` : 'At baseline'}</StatusBadge></td>
                       </tr>
                     );
                   })}
@@ -105,7 +106,7 @@ export const OpsPane: React.FC<OpsPaneProps> = ({ state, lastPr, busy, onSubmitP
               </table>
             </div>
             {ROHAN_ACTIONS.map((a) => (
-              <div key={a.id} className={`devsec-card ${a.category === 'bad' ? 'is-bad' : 'is-good'}`}>
+              <div key={a.id} className={`devsec-card ${a.category === 'bad' ? 'is-bad' : 'is-good'}`} data-focus={`rohan:${a.id}`}>
                 <div className="devsec-row">
                   <span className="devsec-title">{a.label}</span>
                   <button type="button" className="btn btn-primary" disabled={busy} onClick={() => onRohanAction(a.id)}>Apply</button>

@@ -14,8 +14,12 @@ import {
 } from '../contracts/devsecopsContract.ts';
 import { ControlPlane, type ControlPlaneTab } from '../components/devsecops/ControlPlane.tsx';
 import { ForensicDrawer } from '../components/devsecops/ForensicDrawer.tsx';
-import { MissionBar } from '../components/devsecops/MissionBar.tsx';
-import { OpsPane } from '../components/devsecops/OpsPane.tsx';
+import { OpsPane, type Persona } from '../components/devsecops/OpsPane.tsx';
+import { GuidedMode } from '../guided/shell/GuidedMode.tsx';
+import { GuidedLocatedBanner, GuidedMissionCards, GuidedModeSwitch } from '../guided/shell/GuidedChrome.tsx';
+import { useGuidedFlow } from '../guided/shell/useGuidedFlow.ts';
+import { startDevsecopsTour } from '../guided/devsecopsTour.ts';
+import { DEVSECOPS_MISSIONS, type DevsecopsStep } from '../guided/devsecopsMissions.ts';
 
 type ViewMode = 'split' | 'ops' | 'control-plane';
 type MobileSeat = 'ops' | 'sec';
@@ -58,6 +62,7 @@ export const DevsecopsPage: React.FC = () => {
   const [viewMode, setViewMode] = useState<ViewMode>('split');
   const [mobileSeat, setMobileSeat] = useState<MobileSeat>('ops');
   const [tab, setTab] = useState<ControlPlaneTab>('admission');
+  const [persona, setPersona] = useState<Persona>('jordan');
   const [lastPr, setLastPr] = useState<PrSubmitResponse | null>(null);
   const [lastSignoff, setLastSignoff] = useState<SignoffResponse | null>(null);
   const [inspected, setInspected] = useState<PrAdmissionRecord | null>(null);
@@ -111,31 +116,105 @@ export const DevsecopsPage: React.FC = () => {
     setBusy(true);
     try { await fn(); } finally { setBusy(false); }
   };
+  const guardedValue = async <T,>(fn: () => Promise<T>): Promise<T> => {
+    setBusy(true);
+    try { return await fn(); } finally { setBusy(false); }
+  };
 
-  const onSubmitPr = (prId: PrId) => guarded(async () => {
+  const onSubmitPr = (prId: PrId): Promise<PrSubmitResponse | null> => guardedValue(async () => {
     const { data } = await call<PrSubmitResponse>('/pr', { prId });
     if (data?.state) { setState(data.state); setLastPr(data); }
+    return data;
   });
   const onRohanAction = (actionId: RohanActionId) => guarded(async () => {
     const { data } = await call<{ state: DevsecopsSessionState }>('/posture', { actionId });
-    if (data?.state) setState(data.state);
+    if (data?.state) { setState(data.state); setLastSignoff(null); }
   });
   const onTogglePolicy = (key: keyof AdmissionPolicies, value: boolean) => guarded(async () => {
     const { data } = await call<DevsecopsSessionState>('/policy', { policies: { [key]: value } });
     if (data?.policies) setState(data);
   });
-  const onSignoff = (controlId: ControlId, evidenceDigest: string) => guarded(async () => {
+  const patchPolicies = async (patch: Partial<AdmissionPolicies>) => {
+    setBusy(true);
+    try {
+      const { data } = await call<DevsecopsSessionState>('/policy', { policies: patch });
+      if (data?.policies) setState(data);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const onSignoff = (controlId: ControlId, evidenceDigest: string): Promise<SignoffResponse | null> => guardedValue(async () => {
     const { data } = await call<SignoffResponse>('/grc/signoff', { controlId, evidenceDigest });
     if (data?.state) { setState(data.state); setLastSignoff(data); }
+    return data;
   });
   const onAnchor = (attestationId: string) => guarded(async () => {
     const { data } = await call<{ state: DevsecopsSessionState }>('/rekor/anchor', { attestationId });
     if (data?.state) setState(data.state);
   });
-  const onReset = () => guarded(async () => {
-    const { data } = await call<DevsecopsSessionState>('/reset', {});
-    if (data?.policies) { setState(data); setLastPr(null); setLastSignoff(null); setInspected(null); }
+  const onReset = async (): Promise<boolean> => {
+    setBusy(true);
+    try {
+      const { status, data } = await call<DevsecopsSessionState>('/reset', {});
+      if (data?.policies) { setState(data); setLastPr(null); setLastSignoff(null); setInspected(null); }
+      return status < 400;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const guided = useGuidedFlow<DevsecopsStep>({
+    storagePrefix: 'devsecops-supply-chain',
+    missions: DEVSECOPS_MISSIONS,
+    state,
+    reset: onReset,
+    navigate: (step) => {
+      setViewMode('split');
+      if (step.locate.pane === 'ops') {
+        setPersona(step.locate.persona);
+        setMobileSeat('ops');
+      } else {
+        setTab(step.locate.tab);
+        setMobileSeat('sec');
+      }
+    },
+    openTour: startDevsecopsTour
   });
+
+  const runGuidedStep = async (step: DevsecopsStep) => {
+    const run = step.run;
+    if (run.type === 'pr') {
+      setPersona('jordan');
+      const data = await onSubmitPr(run.prId);
+      if (data) guided.record(step, { code: `${data.httpStatus} ${data.outcomeCode}`, tone: data.httpStatus >= 400 ? 'block' : 'ok', text: data.message });
+      return;
+    }
+    if (run.type === 'signoff') {
+      // Sign off against the evidence packet the auditor holds, exactly as the Continuous GRC tab does.
+      let latest = state;
+      let last: SignoffResponse | null = null;
+      for (const id of run.controlIds) {
+        last = await onSignoff(id, latest.evidence[id].digest);
+        if (last?.state) latest = last.state;
+      }
+      if (last) {
+        const all = run.controlIds.length > 1;
+        guided.record(step, {
+          code: all ? `Readiness ${last.state.readinessPct}%` : `${last.httpStatus} ${last.outcomeCode}`,
+          tone: all ? 'ok' : last.httpStatus >= 400 ? 'block' : 'ok',
+          text: all ? 'All three controls are signed against current evidence.' : last.message
+        });
+      }
+      return;
+    }
+    if (run.type === 'rohan') {
+      setPersona('rohan');
+      await onRohanAction(run.actionId);
+    } else {
+      await patchPolicies(run.patch);
+    }
+    guided.record(step, { code: step.resultCode || 'APPLIED', tone: 'ok', text: step.resultNote || '' });
+  };
 
   const alerts = state.events.filter((e) => e.category === 'bad' && e.source !== 'auditor').length;
   const seats: RoleSeatItem<MobileSeat>[] = [
@@ -151,9 +230,11 @@ export const DevsecopsPage: React.FC = () => {
       <header className="devsec-topbar">
         <div className="devsec-topbar-left">
           <Shield size={20} style={{ color: 'var(--accent-primary)' }} />
-          <span style={{ fontSize: 'var(--text-lg)', fontWeight: 'var(--weight-bold)' }}>0trust.dev · DevSecOps &amp; Supply Chain</span>
+          <span style={{ fontSize: 'var(--text-lg)', fontWeight: 'var(--weight-bold)' }}>Engineering · Secure releases</span>
         </div>
         <div className="devsec-topbar-right">
+          <GuidedModeSwitch mode={guided.mode} onChange={guided.setMode} onTour={() => startDevsecopsTour(guided.mode)} />
+          {guided.mode === 'free' && (<>
           <div className="devsec-segmented devsec-desktop-toggle" role="group" aria-label="Workspace layout mode">
             {([['split', Columns2, 'Split View'], ['ops', Monitor, 'Task Screen Only'], ['control-plane', Shield, 'Control Plane Only']] as const).map(([id, Icon, label]) => (
               <button key={id} type="button" className={`devsec-segmented-btn ${viewMode === id ? 'is-active' : ''}`} onClick={() => setViewMode(id)}>
@@ -162,10 +243,33 @@ export const DevsecopsPage: React.FC = () => {
             ))}
           </div>
           <button type="button" className="btn btn-secondary" disabled={busy} onClick={onReset}><RotateCcw size={14} /><span>Reset Session</span></button>
+          </>)}
         </div>
       </header>
 
-      <MissionBar audit={state.missionAudit} />
+      {guided.mode === 'guided' ? (
+        <GuidedMode
+          finish={{
+            title: 'You secured the release pipeline and kept the evidence honest',
+            text: 'You stopped risky pull requests at the gate, refused to sign a drifted control and reached 100% signed readiness after remediation.'
+          }}
+          missions={DEVSECOPS_MISSIONS}
+          missionIndex={guided.missionIndex}
+          completed={guided.completed}
+          busy={busy}
+          lastResult={guided.lastResult}
+          stepResults={guided.stepResults}
+          onRunStep={runGuidedStep}
+          onLocate={guided.locate}
+          onNextMission={guided.nextMission}
+          onRestartMission={guided.restartMission}
+          onOpenFreeStyle={() => guided.setMode('free')}
+          onReplay={guided.replay}
+        />
+      ) : (
+      <>
+      <GuidedMissionCards missions={DEVSECOPS_MISSIONS} earned={guided.earned} />
+      {guided.located && <GuidedLocatedBanner from={guided.located.from} onBack={() => guided.setMode('guided')} />}
 
       <div className="devsec-mobile-switcher">
         <RoleSwitcherBar seats={seats} activeSeatId={mobileSeat} onSelectSeat={setMobileSeat} currentUserName={verifiedUser.name} ariaLabel="Switch between the Task Screen and the Security Control Plane" />
@@ -175,16 +279,19 @@ export const DevsecopsPage: React.FC = () => {
         <div className={viewMode === 'split' ? 'devsec-split-grid' : 'devsec-single-grid'}>
           {showOps && (
             <div className={mobileSeat === 'ops' ? '' : 'hidden-mobile'}>
-              <OpsPane state={state} lastPr={lastPr} busy={busy} onSubmitPr={onSubmitPr} onRohanAction={onRohanAction} />
+              <OpsPane state={state} lastPr={lastPr} busy={busy} onSubmitPr={(id) => void onSubmitPr(id)} onRohanAction={onRohanAction} persona={persona} onPersona={setPersona} />
             </div>
           )}
           {showSec && (
             <div className={mobileSeat === 'sec' ? '' : 'hidden-mobile'}>
-              <ControlPlane state={state} secName={secName} tab={tab} onTab={setTab} busy={busy} onTogglePolicy={onTogglePolicy} onSignoff={onSignoff} onAnchor={onAnchor} onInspect={setInspected} lastSignoff={lastSignoff} />
+              <ControlPlane state={state} secName={secName} tab={tab} onTab={setTab} busy={busy} onTogglePolicy={onTogglePolicy} onSignoff={(id, d) => void onSignoff(id, d)} onAnchor={onAnchor} onInspect={setInspected} lastSignoff={lastSignoff} />
             </div>
           )}
         </div>
       </main>
+
+      </>
+      )}
 
       <ForensicDrawer record={inspected} sessionId={sessionId} onClose={() => setInspected(null)} />
       <XRayTelemetryDrawer spans={spans} onClear={() => setSpans([])} />

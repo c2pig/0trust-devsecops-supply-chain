@@ -71,3 +71,7 @@ On Cloud Run the handler writes one `afi.event/v1` JSON line to stdout per decis
 ## Operator status route
 
 `GET /api/devsecops-supply-chain/status` reports which parts run for real: `signer` (gcp-cloud-kms or the sandbox), `rekor` (live or offline-double), the Cloud Run `revision` and `allReal`. It returns modes only, never key material or secrets, so a silent fallback is visible without a mission run.
+
+## Lab modes (UI only)
+
+The page has a **Guided | Free-style** switch (remembered in the browser, Guided by default). Guided shows one mission at a time with a "do this next" button that calls the same `/api/devsecops-supply-chain/{policy,pr,posture,grc/signoff}` routes as Free-style, and resets the session before each mission. Free-style keeps the split console with compact mission cards whose earned steps stay ticked. A page-level `driver.js` orientation opens once per browser and replays from the Lab Tour button; it has no step inside the Security Control Plane. No API, policy or trust boundary changed.
