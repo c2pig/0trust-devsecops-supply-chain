@@ -5,6 +5,8 @@ export interface AttestationEnv extends GcpAuthEnv {
   GCP_KMS_KEY_VERSION?: string;
   /** "true" forces the deterministic local ECDSA P-256 test double (offline / CI). */
   KMS_SANDBOX_FALLBACK?: string;
+  /** "true" fails closed instead of falling back to an ephemeral sandbox key when Cloud KMS init fails. */
+  KMS_FAIL_CLOSED?: string;
   /** "true" enables the real, non-blocking rekor.sigstore.dev anchor. Anything else = offline double. */
   REKOR_LIVE?: string;
 }
@@ -112,21 +114,31 @@ export class AttestationSigner {
   }
 
   private ensure(): Promise<void> {
-    if (!this.init) this.init = this.initialize();
+    if (!this.init) {
+      this.init = this.initialize().catch((err) => {
+        this.init = null;
+        throw err;
+      });
+    }
     return this.init;
   }
 
   private async initialize(): Promise<void> {
     const keyVersion = this.env.GCP_KMS_KEY_VERSION?.trim();
     if (keyVersion && this.env.KMS_SANDBOX_FALLBACK !== 'true') {
+      let kmsError: string | undefined;
       try {
         const token = await getGcpAccessToken(this.env);
-        if (token) {
+        if (!token) {
+          kmsError = 'GCP_KMS_NO_TOKEN';
+        } else {
           const res = await fetch(`https://cloudkms.googleapis.com/v1/${keyVersion}/publicKey`, {
             headers: { Authorization: `Bearer ${token}` },
             signal: AbortSignal.timeout(4000)
           });
-          if (res.ok) {
+          if (!res.ok) {
+            kmsError = `GCP_KMS_HTTP_${res.status}`;
+          } else {
             const body = (await res.json()) as { pem?: string };
             if (body.pem) {
               this.spki = pemToSpki(body.pem);
@@ -135,10 +147,15 @@ export class AttestationSigner {
               this.kid = keyVersion.split('/').slice(-4).join(':');
               return;
             }
+            kmsError = 'GCP_KMS_EMPTY_PUBLIC_KEY';
           }
         }
       } catch (err) {
-        console.warn('[attestation] Cloud KMS init failed, using offline double:', err instanceof Error ? err.message : 'unknown');
+        kmsError = err instanceof Error ? err.message : 'unknown';
+        console.warn('[attestation] Cloud KMS init failed, using offline double:', kmsError);
+      }
+      if (this.env.KMS_FAIL_CLOSED === 'true') {
+        throw new Error(`KMS_INIT_FAILED:attestation:${kmsError ?? 'unknown'}`);
       }
       if (this.mode !== 'gcp-cloud-kms') {
         console.warn('[attestation] GCP_KMS_KEY_VERSION is set but signer fell back to ephemeral-p256-sandbox');

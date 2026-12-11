@@ -12,6 +12,7 @@ export function createCloudRunApp(options?: { env?: CloudRunEnv; kv?: StateStore
   const envForSigner = options?.env ?? {
     GCP_KMS_KEY_VERSION: process.env.GCP_KMS_KEY_VERSION,
     KMS_SANDBOX_FALLBACK: process.env.KMS_SANDBOX_FALLBACK,
+    KMS_FAIL_CLOSED: process.env.KMS_FAIL_CLOSED,
     REKOR_LIVE: process.env.REKOR_LIVE
   };
   const signer = new AttestationSigner(envForSigner as CloudRunEnv);
@@ -23,6 +24,7 @@ export function createCloudRunApp(options?: { env?: CloudRunEnv; kv?: StateStore
     extraEnv: {
       GCP_KMS_KEY_VERSION: process.env.GCP_KMS_KEY_VERSION,
       KMS_SANDBOX_FALLBACK: process.env.KMS_SANDBOX_FALLBACK,
+      KMS_FAIL_CLOSED: process.env.KMS_FAIL_CLOSED,
       REKOR_LIVE: process.env.REKOR_LIVE
     },
     registerRoutes(app, wrap) {
