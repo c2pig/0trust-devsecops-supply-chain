@@ -67,3 +67,7 @@ State `gs://0trust-dev-tfstate` prefix `labs/devsecops-supply-chain`. Pages proj
 ## Decision events (telemetry)
 
 On Cloud Run the handler writes one `afi.event/v1` JSON line to stdout per decision (`admission.decided`, `posture.changed`, `grc.signoff`) with ids, reason code, decision and HTTP status only (`services/telemetry/decisionEvent.ts`). The platform log sink routes these to the BigQuery `telemetry` dataset and Grafana reads the same body. It is operational telemetry, not audit evidence: attestations stay in the signed path.
+
+## Operator status route
+
+`GET /api/devsecops-supply-chain/status` reports which parts run for real: `signer` (gcp-cloud-kms or the sandbox), `rekor` (live or offline-double), the Cloud Run `revision` and `allReal`. It returns modes only, never key material or secrets, so a silent fallback is visible without a mission run.

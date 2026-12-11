@@ -142,6 +142,16 @@ describe('Workbench 3 · DevSecOps & Continuous GRC', () => {
     assert.equal(SESSION_TTL_SECONDS, 3600);
   });
 
+  it('GET /status reports the signer and Rekor modes, never key material', async () => {
+    const res = await cloudRunCaller('sess_status')('GET', '/status');
+    assert.equal(res.status, 200);
+    const body = (await res.json()) as Record<string, unknown>;
+    assert.equal(body.lab, 'devsecops-supply-chain');
+    assert.equal(body.signer, 'ephemeral-p256-sandbox', 'tests run on the sandbox signer');
+    assert.equal(body.rekor, 'offline-double');
+    assert.equal(body.allReal, false);
+    assert.doesNotMatch(JSON.stringify(body), /BEGIN|private|secret/i);
+  });
   it('isolates concurrent sessions (no cross-visitor policy or posture bleed)', async () => {
     const kv = new MemoryKvAdapter({ labSlug: 'devsecops' });
     const app = createCloudRunApp({ env: { ENVIRONMENT: 'development', LAB_SLUG: 'devsecops', KMS_SANDBOX_FALLBACK: 'true' }, kv });
