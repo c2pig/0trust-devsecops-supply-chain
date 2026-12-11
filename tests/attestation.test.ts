@@ -21,6 +21,30 @@ describe('KMS attestation signer (offline ECDSA P-256 double)', () => {
     const raw = new Uint8Array(64).map((_, i) => (i === 0 || i === 32 ? 0x81 : i + 1));
     assert.deepEqual(derToP1363(p1363ToDer(raw)), raw);
   });
+
+  it('throws on KMS failure when KMS_FAIL_CLOSED=true and retries on next call', async () => {
+    const { generateKeyPairSync } = await import('node:crypto');
+    const { publicKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
+    const realFetch = globalThis.fetch;
+    let calls = 0;
+    globalThis.fetch = (async () => {
+      calls += 1;
+      if (calls === 1) return new Response('kms error', { status: 503 });
+      return Response.json({ pem: publicKey.export({ type: 'spki', format: 'pem' }) });
+    }) as typeof fetch;
+    try {
+      const signer = new AttestationSigner({
+        GCP_ACCESS_TOKEN: 'tok',
+        GCP_KMS_KEY_VERSION: 'projects/p/locations/l/keyRings/r/cryptoKeys/k/cryptoKeyVersions/1',
+        KMS_SANDBOX_FALLBACK: 'false',
+        KMS_FAIL_CLOSED: 'true'
+      });
+      await assert.rejects(() => signer.getMode(), /KMS_INIT_FAILED:attestation:GCP_KMS_HTTP_503/);
+      assert.equal(await signer.getMode(), 'gcp-cloud-kms');
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
 });
 
 describe('Optional non-blocking Rekor anchor', () => {

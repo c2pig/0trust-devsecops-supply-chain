@@ -172,4 +172,18 @@ describe('Workbench 3 · DevSecOps & Continuous GRC', () => {
     const forged = await call('POST', '/grc/signoff', { controlId: 'IAM_MFA_BYPASS', evidenceDigest: 'sha256:' + '0'.repeat(64) });
     assert.equal(forged.status, 409);
   });
+
+  it('GET /state does not persist uninitialized sessions and Pages fallback fails closed in production without router secret', async () => {
+    const kv = new MemoryKvAdapter({ labSlug: 'devsecops' });
+    const app = createCloudRunApp({ env: { ENVIRONMENT: 'development', LAB_SLUG: 'devsecops', KMS_SANDBOX_FALLBACK: 'true' }, kv });
+    const getRes = await app.request(`http://localhost:6186${P}/state?session=fresh_ro`);
+    assert.equal(getRes.status, 200);
+    assert.equal(await kv.get('lab:devsecops:fresh_ro'), null);
+
+    const denied = await pagesOnRequest({
+      request: new Request(`https://0trust-devsecops-supply-chain.pages.dev${P}/state?session=x`),
+      env: { ENVIRONMENT: 'production', LAB_SLUG: 'devsecops', STATE_KV: kv }
+    });
+    assert.equal(denied.status, 403);
+  });
 });

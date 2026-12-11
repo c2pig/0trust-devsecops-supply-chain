@@ -41,7 +41,6 @@ export async function handleDevsecopsRequest(request: Request, env: DevsecopsEnv
   if (path === '/state' && method === 'GET') {
     const sid = sanitizeSessionId(request.headers.get('x-session-id') || url.searchParams.get('session'));
     const state = await loadSessionState(env.STATE_KV, sid);
-    await saveSessionState(env.STATE_KV, state);
     return Response.json(state, { headers: NO_STORE });
   }
 
