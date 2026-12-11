@@ -55,7 +55,7 @@ export const ControlPlane: React.FC<ControlPlaneProps> = ({ state, secName, tab,
           <div className="devsec-card">
             <div className="devsec-title">Rego clauses · policies/admission.rego (OPA WASM)</div>
             {POLICY_CLAUSES.map((c) => (
-              <label key={c.key} className="devsec-policy-row">
+              <label key={c.key} className="devsec-policy-row" data-focus={`policy:${c.key}`}>
                 <input type="checkbox" checked={state.policies[c.key]} disabled={busy} onChange={(e) => onTogglePolicy(c.key, e.target.checked)} />
                 <span>
                   <span className="devsec-title">{c.title}</span> <span className="devsec-mono">{c.rego}</span>
@@ -121,10 +121,10 @@ export const ControlPlane: React.FC<ControlPlaneProps> = ({ state, secName, tab,
             const ev = state.evidence[c.id];
             const current = state.signoffCurrent[c.id];
             return (
-              <div key={c.id} className="devsec-card">
+              <div key={c.id} className="devsec-card" data-focus={`control:${c.id}`}>
                 <div className="devsec-row">
                   <span className="devsec-title">{c.title}</span>
-                  <StatusBadge tone={state.posture[c.field] ? 'blocked' : 'neutral'} size="sm" mono>{state.posture[c.field] ? `Live state drifted: ${c.id}` : 'Live state at baseline'}</StatusBadge>
+                  <StatusBadge tone={state.posture[c.field] ? 'blocked' : 'neutral'} size="sm" mono>{state.posture[c.field] ? `Drifted: ${c.driftLabel}` : 'At baseline'}</StatusBadge>
                   <StatusBadge tone={current ? 'allowed' : 'neutral'} size="sm">{current ? 'Signed off' : 'Awaiting sign-off'}</StatusBadge>
                 </div>
                 <div className="devsec-muted">{c.clauses.rmit} · {c.clauses.iso27001} · {c.clauses.nistCsf}</div>
