@@ -66,7 +66,7 @@ State `gs://0trust-dev-tfstate` prefix `labs/devsecops-supply-chain`. Pages proj
 
 ## Decision events (telemetry)
 
-On Cloud Run the handler writes one `afi.event/v1` JSON line to stdout per decision (`admission.decided`, `posture.changed`, `grc.signoff`) with ids, reason code, decision and HTTP status only (`services/telemetry/decisionEvent.ts`). The platform log sink routes these to the BigQuery `telemetry` dataset and Grafana reads the same body. It is operational telemetry, not audit evidence: attestations stay in the signed path.
+On Cloud Run the handler writes one `afi.event/v1` JSON line to stdout per decision (`admission.decided`, `posture.changed`, `grc.signoff`) with ids, reason code, decision and HTTP status only (`services/telemetry/decisionEvent.ts`). The platform log sink routes these to the BigQuery `telemetry` dataset and Grafana reads the same body. It is operational telemetry, not audit evidence: attestations stay in the signed path. The emitter only runs when `K_SERVICE` is present on the env object the handler receives, so `server/app.ts` passes `K_SERVICE`, `OTLP_ENDPOINT`, `OTLP_AUTH_HEADER`, `OTLP_FLUSH_TIMEOUT_MS` and `OTEL_SERVICE_NAME` from the process environment through `extraEnv`. Without them every event is dropped silently.
 
 ## Operator status route
 

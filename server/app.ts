@@ -25,7 +25,13 @@ export function createCloudRunApp(options?: { env?: CloudRunEnv; kv?: StateStore
       GCP_KMS_KEY_VERSION: process.env.GCP_KMS_KEY_VERSION,
       KMS_SANDBOX_FALLBACK: process.env.KMS_SANDBOX_FALLBACK,
       KMS_FAIL_CLOSED: process.env.KMS_FAIL_CLOSED,
-      REKOR_LIVE: process.env.REKOR_LIVE
+      REKOR_LIVE: process.env.REKOR_LIVE,
+      // Decision events (services/telemetry/decisionEvent.ts) are dropped unless K_SERVICE is set, and need the OTLP settings to reach Grafana.
+      K_SERVICE: process.env.K_SERVICE,
+      OTLP_ENDPOINT: process.env.OTLP_ENDPOINT,
+      OTLP_AUTH_HEADER: process.env.OTLP_AUTH_HEADER,
+      OTLP_FLUSH_TIMEOUT_MS: process.env.OTLP_FLUSH_TIMEOUT_MS,
+      OTEL_SERVICE_NAME: process.env.OTEL_SERVICE_NAME
     },
     registerRoutes(app, wrap) {
       const handler = wrap(({ request, env }) =>
