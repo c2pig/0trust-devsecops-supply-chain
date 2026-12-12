@@ -1,4 +1,4 @@
-import type { StateStore } from '@c2pig/lab-runtime';
+import { withModule, type StateStore } from '@c2pig/lab-runtime';
 import {
   BASELINE_POSTURE,
   CONTROLS,
@@ -136,9 +136,11 @@ export async function updatePolicies(state: DevsecopsSessionState, patch: Partia
 // ───────────────────────── Left pane: Jordan Lee PR Runner ─────────────────────────
 export async function submitPr(state: DevsecopsSessionState, prId: PrId, traceparent: string, deps: EngineDeps): Promise<PrSubmitResponse> {
   const meta = PR_FIXTURES_META.find((p) => p.id === prId)!;
-  const reports: ScannerReports = runAllScanners(prId);
+  const { reports, scanners } = await withModule('scanners', async () => {
+    const r: ScannerReports = runAllScanners(prId);
+    return { reports: r, scanners: await summarizeScanners(r) };
+  });
   const decision = await deps.evaluate(buildOpaInput(prId, reports, { ...state.policies }));
-  const scanners = await summarizeScanners(reports);
   const at = new Date().toISOString();
 
   let attestation: AttestationRecord | null = null;
@@ -151,7 +153,7 @@ export async function submitPr(state: DevsecopsSessionState, prId: PrId, tracepa
       policySha256: decision.policy_sha256,
       scanners
     };
-    const signed = await deps.signer.sign('pr-admission+jwt', { sub: SYNTHETIC_IDENTITY, ...predicate });
+    const signed = await withModule('attestation', () => deps.signer.sign('pr-admission+jwt', { sub: SYNTHETIC_IDENTITY, ...predicate }));
     attestation = {
       id: attestationId, kind: 'pr-admission', subject: predicate.subject, at, jws: signed.jws, kid: signed.kid, signer: signed.signer,
       signingInputSha256: signed.signingInputSha256, predicate, rekorMaterial: { derSignatureB64: signed.derSignatureB64, publicKeyPem: signed.publicKeyPem }, rekor: null
@@ -253,7 +255,7 @@ export async function signOffControl(state: DevsecopsSessionState, controlId: Co
   }
   const at = new Date().toISOString();
   const predicate = { predicateType: 'https://0trust.dev/attestation/grc-signoff/v1', subject: `control/${controlId}`, evidenceDigest: liveDigest, clauses: control.clauses, identity: SYNTHETIC_IDENTITY };
-  const signed = await deps.signer.sign('grc-signoff+jwt', { sub: SYNTHETIC_IDENTITY, ...predicate });
+  const signed = await withModule('attestation', () => deps.signer.sign('grc-signoff+jwt', { sub: SYNTHETIC_IDENTITY, ...predicate }));
   const attestation: AttestationRecord = {
     id: rid('att'), kind: 'grc-signoff', subject: predicate.subject, at, jws: signed.jws, kid: signed.kid, signer: signed.signer,
     signingInputSha256: signed.signingInputSha256, predicate, rekorMaterial: { derSignatureB64: signed.derSignatureB64, publicKeyPem: signed.publicKeyPem }, rekor: null

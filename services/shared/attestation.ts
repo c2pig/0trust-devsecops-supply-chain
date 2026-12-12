@@ -1,4 +1,4 @@
-import { getGcpAccessToken, type GcpAuthEnv } from '@c2pig/lab-runtime';
+import { getGcpAccessToken, tracedFetch, type GcpAuthEnv } from '@c2pig/lab-runtime';
 import { SYNTHETIC_IDENTITY, type RekorAnchor } from '../../src/contracts/devsecopsContract.ts';
 
 export interface AttestationEnv extends GcpAuthEnv {
@@ -132,7 +132,7 @@ export class AttestationSigner {
         if (!token) {
           kmsError = 'GCP_KMS_NO_TOKEN';
         } else {
-          const res = await fetch(`https://cloudkms.googleapis.com/v1/${keyVersion}/publicKey`, {
+          const res = await tracedFetch('kms', `https://cloudkms.googleapis.com/v1/${keyVersion}/publicKey`, {
             headers: { Authorization: `Bearer ${token}` },
             signal: AbortSignal.timeout(4000)
           });
@@ -178,7 +178,7 @@ export class AttestationSigner {
       const token = await getGcpAccessToken(this.env);
       if (!token) throw new Error('GCP_KMS_NO_TOKEN');
       const digest = await crypto.subtle.digest('SHA-256', copyBytes(input));
-      const res = await fetch(`https://cloudkms.googleapis.com/v1/${this.env.GCP_KMS_KEY_VERSION}:asymmetricSign`, {
+      const res = await tracedFetch('kms', `https://cloudkms.googleapis.com/v1/${this.env.GCP_KMS_KEY_VERSION}:asymmetricSign`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ digest: { sha256: Buffer.from(digest).toString('base64') } }),
