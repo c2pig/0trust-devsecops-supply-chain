@@ -1,3 +1,4 @@
+import { withModule } from '@c2pig/lab-runtime';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -122,7 +123,12 @@ async function load(): Promise<LoadedPolicy> {
 
 let cached: Promise<LoadedPolicy> | null = null;
 
-export async function evaluateAdmissionWasm(input: unknown): Promise<OpaDecision> {
+async function evaluateAdmissionWasmInner(input: unknown): Promise<OpaDecision> {
   if (!cached) cached = load();
   return (await cached).evaluate(input);
+}
+
+/** Module-level span for the service map. */
+export function evaluateAdmissionWasm(...args: Parameters<typeof evaluateAdmissionWasmInner>) {
+  return withModule('policy', () => evaluateAdmissionWasmInner(...args));
 }
