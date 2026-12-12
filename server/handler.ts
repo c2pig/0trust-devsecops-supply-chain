@@ -24,7 +24,7 @@ import {
   type EngineDeps
 } from './engine/devsecopsEngine.ts';
 
-export type DevsecopsEnv = BaseCloudRunEnv & AttestationEnv & { K_SERVICE?: string };
+export type DevsecopsEnv = BaseCloudRunEnv & AttestationEnv & { K_SERVICE?: string; OTLP_ENDPOINT?: string; OTLP_AUTH_HEADER?: string; OTLP_FLUSH_TIMEOUT_MS?: string; OTEL_SERVICE_NAME?: string };
 export type DepsFactory = (env: DevsecopsEnv) => EngineDeps;
 
 const NO_STORE = { 'Cache-Control': 'no-store' };
