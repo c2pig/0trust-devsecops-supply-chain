@@ -18,6 +18,7 @@ import { OpsPane, type Persona } from '../components/devsecops/OpsPane.tsx';
 import { GuidedMode } from '../guided/shell/GuidedMode.tsx';
 import { GuidedLocatedBanner, GuidedMissionCards, GuidedModeSwitch } from '../guided/shell/GuidedChrome.tsx';
 import { useGuidedFlow } from '../guided/shell/useGuidedFlow.ts';
+import { requestFailedResult } from '../guided/shell/guidedTypes.ts';
 import { startDevsecopsTour } from '../guided/devsecopsTour.ts';
 import { DEVSECOPS_MISSIONS, type DevsecopsStep } from '../guided/devsecopsMissions.ts';
 
@@ -181,12 +182,15 @@ export const DevsecopsPage: React.FC = () => {
     openTour: startDevsecopsTour
   });
 
-  const runGuidedStep = async (step: DevsecopsStep) => {
+  const runGuidedStep = (step: DevsecopsStep) => guided.guard(step, () => runGuidedStepRaw(step));
+
+  const runGuidedStepRaw = async (step: DevsecopsStep) => {
     const run = step.run;
     if (run.type === 'pr') {
       setPersona('jordan');
       const data = await onSubmitPr(run.prId);
       if (data) guided.record(step, { code: `${data.httpStatus} ${data.outcomeCode}`, tone: data.httpStatus >= 400 ? 'block' : 'ok', text: data.message });
+      else guided.record(step, requestFailedResult());
       return;
     }
     if (run.type === 'signoff') {
@@ -204,6 +208,8 @@ export const DevsecopsPage: React.FC = () => {
           tone: all ? 'ok' : last.httpStatus >= 400 ? 'block' : 'ok',
           text: all ? 'All three controls are signed against current evidence.' : last.message
         });
+      } else {
+        guided.record(step, requestFailedResult());
       }
       return;
     }
