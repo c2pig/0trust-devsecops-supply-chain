@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Cloud, GitPullRequest } from 'lucide-react';
-import { StatusBadge } from '@c2pig/lab-shell';
+import { StatusBadge, SurfaceCard } from '@c2pig/lab-shell';
 import {
   CONTROLS,
   PERSONAS,
@@ -100,22 +100,27 @@ export const OpsPane: React.FC<OpsPaneProps> = ({ state, lastPr, busy, onSubmitP
           </div>
         ) : (
           <div className="devsec-list">
-            <div className="devsec-card">
-              <div className="devsec-title">Live observed cloud configuration</div>
-              <table className="devsec-table">
+            <SurfaceCard title="Live observed cloud configuration" flush>
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Control</th>
+                    <th>Posture</th>
+                  </tr>
+                </thead>
                 <tbody>
                   {CONTROLS.map((c) => {
                     const drifted = state.posture[c.field];
                     return (
                       <tr key={c.id}>
                         <td>{c.title}</td>
-                        <td><StatusBadge tone={drifted ? 'blocked' : 'allowed'} size="sm">{drifted ? `Drifted: ${c.driftLabel}` : 'At baseline'}</StatusBadge></td>
+                        <td><StatusBadge tone={drifted ? 'blocked' : 'allowed'} size="sm" dot>{drifted ? `Drifted: ${c.driftLabel}` : 'At baseline'}</StatusBadge></td>
                       </tr>
                     );
                   })}
                 </tbody>
               </table>
-            </div>
+            </SurfaceCard>
             {ROHAN_ACTIONS.map((a) => (
               <div key={a.id} className={`devsec-card ${a.category === 'bad' ? 'is-bad' : 'is-good'}`} data-focus={`rohan:${a.id}`}>
                 <div className="devsec-row">
