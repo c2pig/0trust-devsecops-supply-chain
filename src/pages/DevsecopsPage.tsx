@@ -232,7 +232,7 @@ export const DevsecopsPage: React.FC = () => {
 
   const alerts = state.events.filter((e) => e.category === 'bad' && e.source !== 'auditor').length;
   const seats: RoleSeatItem<MobileSeat>[] = [
-    { id: 'ops', name: 'Jordan Lee / Rohan Verma', roleLabel: 'Op/Eng · PR Runner & Config Console', appLabel: 'GitHub + Multi-Cloud Console' },
+    { id: 'ops', name: 'Jordan / Rohan', roleLabel: 'PR Runner & Config', appLabel: 'GitHub + Multi-Cloud Console' },
     { id: 'sec', name: secName, roleLabel: 'AppSec & GRC Engineer', appLabel: 'OPA Admission + Continuous GRC', isAssignedSecurityRole: true,
       badge: alerts > 0 ? { text: `${alerts} Alert${alerts === 1 ? '' : 's'}`, tone: 'crimson', pulse: true } : null }
   ];
