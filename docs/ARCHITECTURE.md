@@ -77,3 +77,5 @@ On Cloud Run the handler writes one `afi.event/v1` JSON line to stdout per decis
 The page has a **Guided | Free-style** switch (remembered in the browser, Guided by default). Guided shows one mission at a time with a "do this next" button that calls the same `/api/devsecops-supply-chain/{policy,pr,posture,grc/signoff}` routes as Free-style, and resets the session before each mission. Free-style keeps the split console with compact mission cards whose earned steps stay ticked. A page-level `driver.js` orientation opens once per browser and replays from the Lab Tour button; it has no step inside the Security Control Plane. No API, policy or trust boundary changed.
 
 Service map: module-level spans (`withModule` from lab-runtime) mark the internal modules scanners, attestation and policy, and the KMS signer calls go through `tracedFetch`; each records only module name, status and duration.
+
+Router authentication: Cloud Run and Pages Functions fallback verify signed `X-Lab-Router-Token` JWTs (`ES256`, `https://lab.0trust.dev/.well-known/router-jwks.json`, `exp <= 60s`) via `@c2pig/lab-runtime` (`0.4.4`) with `x-lab-router-secret` accepted as transition fallback.
