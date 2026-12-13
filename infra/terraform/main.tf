@@ -6,7 +6,7 @@ provider "google" {
 }
 
 locals {
-  kms_key_version_id = "${google_kms_crypto_key.attestation_signer.id}/cryptoKeyVersions/1"
+  kms_key_version_id = module.kms_signer.key_version_ids["attestation"]
 }
 
 # ==============================================================================
@@ -14,7 +14,7 @@ locals {
 # Edge Access + 0trust-lab-router (lab.0trust.dev/*) remain untouched.
 # ==============================================================================
 module "devsecops_pages" {
-  source = "git::https://github.com/c2pig/managed-infrastructure.git//modules/cloudflare-pages-lab?ref=v1.1.0"
+  source = "git::https://github.com/c2pig/managed-infrastructure.git//modules/cloudflare-pages-lab?ref=v1.2.0"
 
   cloudflare_account_id = var.cloudflare_account_id
   cloudflare_zone_id    = var.cloudflare_zone_id
@@ -33,36 +33,52 @@ module "devsecops_pages" {
 # Plane 2 · GCP Cloud KMS (ECDSA P-256 · ~$0.06/mo)
 # Signs PR-admission and GRC sign-off attestations (Cosign-style, keyless via WIF/SA IAM).
 # ==============================================================================
-# Only this lab uses Cloud KMS, so the lab stack enables the API. Left enabled on destroy.
-resource "google_project_service" "cloudkms" {
-  project            = var.gcp_project_id
-  service            = "cloudkms.googleapis.com"
-  disable_on_destroy = false
-}
+module "kms_signer" {
+  source = "git::https://github.com/c2pig/managed-infrastructure.git//modules/kms-signer?ref=v1.2.0"
 
-resource "google_kms_key_ring" "devsecops" {
-  project  = var.gcp_project_id
-  name     = "kr-devsecops"
-  location = var.gcp_region
+  gcp_project_id = var.gcp_project_id
+  gcp_region     = var.gcp_region
+  key_ring_name  = "kr-devsecops"
+  enable_kms_api = true
 
-  depends_on = [google_project_service.cloudkms]
-}
+  keys = {
+    attestation = {
+      name = "key-attestation-es256"
+    }
+  }
 
-resource "google_kms_crypto_key" "attestation_signer" {
-  name     = "key-attestation-es256"
-  key_ring = google_kms_key_ring.devsecops.id
-  purpose  = "ASYMMETRIC_SIGN"
-
-  version_template {
-    algorithm        = "EC_SIGN_P256_SHA256"
-    protection_level = "SOFTWARE"
+  iam_bindings = {
+    runtime-signer = {
+      key    = "attestation"
+      role   = "roles/cloudkms.signerVerifier"
+      member = "serviceAccount:${module.cloud_run_lab.service_account_email}"
+    }
   }
 
   labels = {
-    managed-by  = "terraform"
     environment = var.environment
     lab         = "devsecops"
   }
+}
+
+moved {
+  from = google_project_service.cloudkms
+  to   = module.kms_signer.google_project_service.cloudkms[0]
+}
+
+moved {
+  from = google_kms_key_ring.devsecops
+  to   = module.kms_signer.google_kms_key_ring.this
+}
+
+moved {
+  from = google_kms_crypto_key.attestation_signer
+  to   = module.kms_signer.google_kms_crypto_key.this["attestation"]
+}
+
+moved {
+  from = google_kms_crypto_key_iam_member.runtime_kms_signer
+  to   = module.kms_signer.google_kms_crypto_key_iam_member.bindings["runtime-signer"]
 }
 
 # ==============================================================================
@@ -71,7 +87,7 @@ resource "google_kms_crypto_key" "attestation_signer" {
 # lab_slug "devsecops" -> service zerotrust-lab-devsecops, SA sa-lab-devsecops, Firestore keys lab:devsecops:<sid>.
 # ==============================================================================
 module "cloud_run_lab" {
-  source = "git::https://github.com/c2pig/managed-infrastructure.git//modules/cloud-run-lab?ref=v1.1.0"
+  source = "git::https://github.com/c2pig/managed-infrastructure.git//modules/cloud-run-lab?ref=v1.2.0"
 
   gcp_project_id                 = var.gcp_project_id
   gcp_region                     = var.gcp_region
@@ -99,13 +115,6 @@ module "cloud_run_lab" {
       OTLP_AUTH_HEADER = var.otlp_auth_header_secret_id
     } : {}
   )
-}
-
-# Keyless GCP Cloud KMS signing for attestations (sa-lab-devsecops only).
-resource "google_kms_crypto_key_iam_member" "runtime_kms_signer" {
-  crypto_key_id = google_kms_crypto_key.attestation_signer.id
-  role          = "roles/cloudkms.signerVerifier"
-  member        = "serviceAccount:${module.cloud_run_lab.service_account_email}"
 }
 
 # ==============================================================================
