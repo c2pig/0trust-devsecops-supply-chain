@@ -1,4 +1,5 @@
 import type { BaseCloudRunEnv } from '@c2pig/lab-runtime';
+import { verifyRouterAuth } from '@c2pig/lab-runtime/routerToken';
 import { AttestationSigner } from '../../../services/shared/attestation.ts';
 import { decideTsMirror } from '../../../services/shared/admissionMirror.ts';
 import { handleDevsecopsRequest, type DevsecopsEnv } from '../../../server/handler.ts';
@@ -11,25 +12,17 @@ import { handleDevsecopsRequest, type DevsecopsEnv } from '../../../server/handl
  */
 let signer: AttestationSigner | null = null;
 
-async function constantTimeEqual(a: string, b: string): Promise<boolean> {
-  if (!a || !b) return false;
-  const enc = new TextEncoder();
-  const [ad, bd] = await Promise.all([
-    crypto.subtle.digest('SHA-256', enc.encode(a)),
-    crypto.subtle.digest('SHA-256', enc.encode(b))
-  ]);
-  const ab = new Uint8Array(ad);
-  const bb = new Uint8Array(bd);
-  let diff = 0;
-  for (let i = 0; i < ab.length; i += 1) diff |= ab[i] ^ bb[i];
-  return diff === 0;
-}
-
 export async function onRequest(context: { request: Request; env: BaseCloudRunEnv }): Promise<Response> {
-  const rawEnv = context.env as BaseCloudRunEnv & { ENVIRONMENT?: string; LAB_ROUTER_SECRET?: string };
-  if (rawEnv.ENVIRONMENT === 'production' || rawEnv.LAB_ROUTER_SECRET) {
-    const provided = context.request.headers.get('x-lab-router-secret') || '';
-    if (!rawEnv.LAB_ROUTER_SECRET || !(await constantTimeEqual(provided, rawEnv.LAB_ROUTER_SECRET))) {
+  const rawEnv = context.env as BaseCloudRunEnv;
+  if (rawEnv.ENVIRONMENT === 'production' || Boolean(rawEnv.LAB_ROUTER_SECRET) || Boolean(rawEnv.ROUTER_JWKS_URL)) {
+    const auth = await verifyRouterAuth({
+      headers: context.request.headers,
+      labSlug: 'devsecops-supply-chain',
+      expectedSecret: rawEnv.LAB_ROUTER_SECRET,
+      jwksUrl: rawEnv.ROUTER_JWKS_URL,
+      expectedIssuer: rawEnv.ROUTER_TOKEN_ISSUER
+    });
+    if (!auth.ok) {
       return Response.json({ error: 'FORBIDDEN_DIRECT_ORIGIN' }, { status: 403 });
     }
   }
