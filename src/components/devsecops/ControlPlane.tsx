@@ -34,22 +34,22 @@ const short = (d: string) => `${d.slice(0, 14)}…${d.slice(-6)}`;
  * this pane only configures policy, records auditor sign-offs and optionally anchors attestations.
  */
 export const ControlPlane: React.FC<ControlPlaneProps> = ({ state, secName, tab, onTab, busy, onTogglePolicy, onSignoff, onAnchor, onInspect, lastSignoff }) => (
-  <section className="devsec-pane" aria-label="Security Control Plane">
-    <header className="devsec-pane-header is-sec-header">
+  <section className="wb-pane" aria-label="Security Control Plane">
+    <header className="wb-pane-header wb-pane-header--sec">
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <Shield size={18} style={{ color: 'var(--surface-header-sec-accent, #059669)' }} />
+        <Shield size={18} style={{ color: 'var(--surface-header-sec-accent)', flexShrink: 0 }} />
         <div>
-          <div className="devsec-title">{secName} · AppSec &amp; GRC Engineer (You)</div>
-          <div className="devsec-muted">Aikido AppSec · OPA Admission Gate · Vanta/Drata Continuous GRC</div>
+          <div className="wb-pane-title">{secName} · AppSec &amp; GRC Engineer (You)</div>
+          <div className="wb-pane-subtitle">Aikido AppSec · OPA Admission Gate · Vanta/Drata Continuous GRC</div>
         </div>
       </div>
-      <div className="devsec-tabs" role="tablist">
-        {([['admission', 'Admission Gate'], ['grc', 'Continuous GRC'], ['activity', 'Activity']] as const).map(([id, label]) => (
-          <button key={id} type="button" role="tab" aria-selected={tab === id} className={`devsec-tab ${tab === id ? 'is-active' : ''}`} onClick={() => onTab(id)}>{label}</button>
-        ))}
-      </div>
     </header>
-    <div className="devsec-pane-body">
+    <div className="wb-tabs" role="tablist">
+      {([['admission', 'Admission Gate'], ['grc', 'Continuous GRC'], ['activity', 'Activity']] as const).map(([id, label]) => (
+        <button key={id} type="button" role="tab" aria-selected={tab === id} className={`wb-tab ${tab === id ? 'is-active' : ''}`} onClick={() => onTab(id)}>{label}</button>
+      ))}
+    </div>
+    <div className="wb-pane-body">
       {tab === 'admission' && (
         <div className="devsec-list">
           <div className="devsec-card">

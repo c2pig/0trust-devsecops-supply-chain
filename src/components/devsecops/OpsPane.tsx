@@ -32,25 +32,36 @@ export const OpsPane: React.FC<OpsPaneProps> = ({ state, lastPr, busy, onSubmitP
   const meta = PR_FIXTURES_META.find((p) => p.id === selected)!;
 
   return (
-    <section className="devsec-pane" aria-label="Op/Eng Task Screen">
-      <header className="devsec-pane-header is-ops-header">
+    <section className="wb-pane" aria-label="Op/Eng Task Screen">
+      <header className="wb-pane-header wb-pane-header--ops">
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          {persona === 'jordan' ? <GitPullRequest size={18} style={{ color: 'var(--surface-header-ops-accent, #2563eb)' }} /> : <Cloud size={18} style={{ color: 'var(--surface-header-ops-accent, #2563eb)' }} />}
+          {persona === 'jordan' ? (
+            <GitPullRequest size={18} style={{ color: 'var(--surface-header-ops-accent)', flexShrink: 0 }} />
+          ) : (
+            <Cloud size={18} style={{ color: 'var(--surface-header-ops-accent)', flexShrink: 0 }} />
+          )}
           <div>
-            <div className="devsec-title">{PERSONAS[persona].name} · {PERSONAS[persona].role}</div>
-            <div className="devsec-muted">{persona === 'jordan' ? 'GitHub PR Runner · fincore/ledger' : 'Multi-Cloud Config Console · AWS · GCP · Cloudflare R2'}</div>
+            <div className="wb-pane-title">{PERSONAS[persona].name} · {PERSONAS[persona].role}</div>
+            <div className="wb-pane-subtitle">{persona === 'jordan' ? 'GitHub PR Runner · fincore/ledger' : 'Multi-Cloud Config Console · AWS · GCP · Cloudflare R2'}</div>
           </div>
         </div>
-        <div className="devsec-persona-tabs">
+        <div className="ds-segmented devsec-persona-tabs" role="group" aria-label="Active Operator or Engineer Persona" style={{ flexShrink: 0 }}>
           {(['jordan', 'rohan'] as const).map((p) => (
-            <button key={p} type="button" data-focus={`persona:${p}`} className={`devsec-chip-btn ${persona === p ? 'is-active' : ''}`} onClick={() => setPersona(p)}>
+            <button
+              key={p}
+              type="button"
+              data-focus={`persona:${p}`}
+              aria-pressed={persona === p}
+              className={`ds-segmented-btn ${persona === p ? 'is-active' : ''}`}
+              onClick={() => setPersona(p)}
+            >
               {PERSONAS[p].name}
             </button>
           ))}
         </div>
       </header>
 
-      <div className="devsec-pane-body">
+      <div className="wb-pane-body">
         {persona === 'jordan' ? (
           <div className="devsec-list">
             {PR_FIXTURES_META.map((pr) => (
@@ -69,7 +80,7 @@ export const OpsPane: React.FC<OpsPaneProps> = ({ state, lastPr, busy, onSubmitP
                   const unsafe = ok && pr.category === 'bad';
                   return (
                     // Shown on the card that was clicked, so the verdict is next to the button and not three scrolls away.
-                    <div className="devsec-row" role="status" style={unsafe ? { borderLeft: '3px solid #d97706', paddingLeft: 8 } : undefined}>
+                    <div className="devsec-row" role="status" style={unsafe ? { borderLeft: '3px solid var(--accent-amber)', paddingLeft: 8 } : undefined}>
                       <StatusBadge tone={unsafe ? 'warn' : ok ? 'allowed' : 'blocked'} mono>{unsafe ? 'Admitted, but unsafe' : ok ? 'Admitted' : 'Blocked'} · HTTP {lastPr.httpStatus} · {lastPr.outcomeCode}</StatusBadge>
                       <span className="devsec-muted">{unsafe ? `${lastPr.message} This PR should have been stopped: enable the matching clause in the Security Control Plane, then open it again.` : lastPr.message}</span>
                     </div>
