@@ -80,10 +80,10 @@ module "cloud_run_lab" {
 
   plain_env_vars = merge(
     {
-      GCP_PROJECT_ID       = var.gcp_project_id
-      GCP_REGION           = var.gcp_region
-      GCP_KMS_KEY_VERSION  = local.kms_key_version_id
-      KMS_SANDBOX_FALLBACK = "false"
+      GCP_PROJECT_ID        = var.gcp_project_id
+      GCP_REGION            = var.gcp_region
+      GCP_KMS_KEY_VERSION   = local.kms_key_version_id
+      KMS_SANDBOX_FALLBACK  = "false"
       KMS_FAIL_CLOSED       = "true"
       REKOR_LIVE            = var.rekor_live ? "true" : "false"
       ROUTER_TOKEN_AUDIENCE = "devsecops-supply-chain"
