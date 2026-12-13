@@ -1,6 +1,14 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Columns2, Monitor, RotateCcw, Shield } from 'lucide-react';
-import { RoleSwitcherBar, XRayTelemetryDrawer, useVerifiedUser, type ObservabilitySpan, type RoleSeatItem } from '@c2pig/lab-shell';
+import {
+  RoleSwitcherBar,
+  SegmentedControl,
+  WorkbenchHeader,
+  XRayTelemetryDrawer,
+  useVerifiedUser,
+  type ObservabilitySpan,
+  type RoleSeatItem
+} from '@c2pig/lab-shell';
 import {
   API_PREFIX,
   type AdmissionPolicies,
@@ -232,26 +240,46 @@ export const DevsecopsPage: React.FC = () => {
   const showSec = viewMode !== 'ops';
 
   return (
-    <div className="devsec-shell">
-      <header className="devsec-topbar">
-        <div className="devsec-topbar-left">
-          <Shield size={20} style={{ color: 'var(--accent-primary)' }} />
-          <span style={{ fontSize: 'var(--text-lg)', fontWeight: 'var(--weight-bold)' }}>Engineering · Secure releases</span>
-        </div>
-        <div className="devsec-topbar-right">
-          <GuidedModeSwitch mode={guided.mode} onChange={guided.setMode} onTour={() => startDevsecopsTour(guided.mode)} />
-          {guided.mode === 'free' && (<>
-          <div className="devsec-segmented devsec-desktop-toggle" role="group" aria-label="Workspace layout mode">
-            {([['split', Columns2, 'Split View'], ['ops', Monitor, 'Task Screen Only'], ['control-plane', Shield, 'Control Plane Only']] as const).map(([id, Icon, label]) => (
-              <button key={id} type="button" className={`devsec-segmented-btn ${viewMode === id ? 'is-active' : ''}`} onClick={() => setViewMode(id)}>
-                <Icon size={14} /><span>{label}</span>
-              </button>
-            ))}
-          </div>
-          <button type="button" className="btn btn-secondary" disabled={busy} onClick={onReset}><RotateCcw size={14} /><span>Reset Session</span></button>
-          </>)}
-        </div>
-      </header>
+    <div className="wb-shell">
+      <WorkbenchHeader
+        title="Engineering · Secure releases"
+        icon={<Shield size={18} style={{ color: 'var(--accent-primary)', flexShrink: 0 }} />}
+        backHref="/"
+        backLabel="All Labs"
+        actions={
+          <>
+            <GuidedModeSwitch
+              mode={guided.mode}
+              onChange={guided.setMode}
+              onTour={() => startDevsecopsTour(guided.mode)}
+            />
+            {guided.mode === 'self-drive' && (
+              <>
+                <SegmentedControl<ViewMode>
+                  className="wb-desktop-only"
+                  ariaLabel="Workspace layout mode"
+                  value={viewMode}
+                  onChange={setViewMode}
+                  options={[
+                    { id: 'split', label: 'Split View', icon: <Columns2 size={14} /> },
+                    { id: 'ops', label: 'Task Screen', icon: <Monitor size={14} /> },
+                    { id: 'control-plane', label: 'Control Plane', icon: <Shield size={14} /> }
+                  ]}
+                />
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  disabled={busy}
+                  onClick={onReset}
+                >
+                  <RotateCcw size={13} />
+                  <span>Reset Session</span>
+                </button>
+              </>
+            )}
+          </>
+        }
+      />
 
       {guided.mode === 'guided' ? (
         <GuidedMode
@@ -269,34 +297,39 @@ export const DevsecopsPage: React.FC = () => {
           onLocate={guided.locate}
           onNextMission={guided.nextMission}
           onRestartMission={guided.restartMission}
-          onOpenFreeStyle={() => guided.setMode('free')}
+          onOpenSelfDrive={() => guided.setMode('self-drive')}
           onReplay={guided.replay}
         />
       ) : (
-      <>
-      <GuidedMissionCards missions={DEVSECOPS_MISSIONS} earned={guided.earned} />
-      {guided.located && <GuidedLocatedBanner from={guided.located.from} onBack={() => guided.setMode('guided')} />}
+        <>
+          <GuidedMissionCards missions={DEVSECOPS_MISSIONS} earned={guided.earned} onLocateStep={guided.locate} />
+          {guided.located && <GuidedLocatedBanner from={guided.located.from} onBack={() => guided.setMode('guided')} />}
 
-      <div className="devsec-mobile-switcher">
-        <RoleSwitcherBar seats={seats} activeSeatId={mobileSeat} onSelectSeat={setMobileSeat} currentUserName={verifiedUser.name} ariaLabel="Switch between the Task Screen and the Security Control Plane" />
-      </div>
+          <div className="wb-container wb-mobile-switcher">
+            <RoleSwitcherBar
+              seats={seats}
+              activeSeatId={mobileSeat}
+              onSelectSeat={setMobileSeat}
+              currentUserName={verifiedUser.name}
+              ariaLabel="Switch between the Task Screen and the Security Control Plane"
+            />
+          </div>
 
-      <main className="devsec-workspace">
-        <div className={viewMode === 'split' ? 'devsec-split-grid' : 'devsec-single-grid'}>
-          {showOps && (
-            <div className={mobileSeat === 'ops' ? '' : 'hidden-mobile'}>
-              <OpsPane state={state} lastPr={lastPr} busy={busy} onSubmitPr={(id) => void onSubmitPr(id)} onRohanAction={onRohanAction} persona={persona} onPersona={setPersona} />
+          <main className="wb-container wb-workspace">
+            <div className={viewMode === 'split' ? 'wb-split-grid' : 'wb-single-grid'}>
+              {showOps && (
+                <div className={mobileSeat === 'ops' ? '' : 'wb-hidden-mobile'}>
+                  <OpsPane state={state} lastPr={lastPr} busy={busy} onSubmitPr={(id) => void onSubmitPr(id)} onRohanAction={onRohanAction} persona={persona} onPersona={setPersona} />
+                </div>
+              )}
+              {showSec && (
+                <div className={mobileSeat === 'sec' ? '' : 'wb-hidden-mobile'}>
+                  <ControlPlane state={state} secName={secName} tab={tab} onTab={setTab} busy={busy} onTogglePolicy={onTogglePolicy} onSignoff={(id, d) => void onSignoff(id, d)} onAnchor={onAnchor} onInspect={setInspected} lastSignoff={lastSignoff} />
+                </div>
+              )}
             </div>
-          )}
-          {showSec && (
-            <div className={mobileSeat === 'sec' ? '' : 'hidden-mobile'}>
-              <ControlPlane state={state} secName={secName} tab={tab} onTab={setTab} busy={busy} onTogglePolicy={onTogglePolicy} onSignoff={(id, d) => void onSignoff(id, d)} onAnchor={onAnchor} onInspect={setInspected} lastSignoff={lastSignoff} />
-            </div>
-          )}
-        </div>
-      </main>
-
-      </>
+          </main>
+        </>
       )}
 
       <ForensicDrawer record={inspected} sessionId={sessionId} onClose={() => setInspected(null)} />
