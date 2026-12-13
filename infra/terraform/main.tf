@@ -61,26 +61,6 @@ module "kms_signer" {
   }
 }
 
-moved {
-  from = google_project_service.cloudkms
-  to   = module.kms_signer.google_project_service.cloudkms[0]
-}
-
-moved {
-  from = google_kms_key_ring.devsecops
-  to   = module.kms_signer.google_kms_key_ring.this
-}
-
-moved {
-  from = google_kms_crypto_key.attestation_signer
-  to   = module.kms_signer.google_kms_crypto_key.this["attestation"]
-}
-
-moved {
-  from = google_kms_crypto_key_iam_member.runtime_kms_signer
-  to   = module.kms_signer.google_kms_crypto_key_iam_member.bindings["runtime-signer"]
-}
-
 # ==============================================================================
 # Plane 3 · CI/CD Scanner, OPA Gate & GRC API (zerotrust-lab-devsecops · min=0)
 # Entry service called by 0trust-lab-router (CLOUD_RUN_ORIGIN_DEVSECOPS_SUPPLY_CHAIN).
