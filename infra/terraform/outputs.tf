@@ -7,6 +7,6 @@ output "cloud_run_service_url" {
 }
 
 output "kms_crypto_key_id" {
-  value       = google_kms_crypto_key.attestation_signer.id
+  value       = module.kms_signer.key_ids["attestation"]
   description = "GCP Cloud KMS ECDSA P-256 attestation signing key resource ID."
 }
