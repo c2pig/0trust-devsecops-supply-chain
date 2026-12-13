@@ -84,8 +84,9 @@ module "cloud_run_lab" {
       GCP_REGION           = var.gcp_region
       GCP_KMS_KEY_VERSION  = local.kms_key_version_id
       KMS_SANDBOX_FALLBACK = "false"
-      KMS_FAIL_CLOSED      = "true"
-      REKOR_LIVE           = var.rekor_live ? "true" : "false"
+      KMS_FAIL_CLOSED       = "true"
+      REKOR_LIVE            = var.rekor_live ? "true" : "false"
+      ROUTER_TOKEN_AUDIENCE = "devsecops-supply-chain"
     },
     var.otlp_endpoint != "" ? { OTLP_ENDPOINT = var.otlp_endpoint } : {}
   )
