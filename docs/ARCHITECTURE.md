@@ -78,4 +78,6 @@ The page has a **Guided | Self-drive** switch (remembered in the browser, Guided
 
 Service map: module-level spans (`withModule` from lab-runtime) mark the internal modules scanners, attestation and policy, and the KMS signer calls go through `tracedFetch`; each records only module name, status and duration.
 
-Router authentication: Cloud Run and Pages Functions fallback verify signed `X-Lab-Router-Token` JWTs (`ES256`, `https://lab.0trust.dev/.well-known/router-jwks.json`, `exp <= 60s`) via `@c2pig/lab-runtime` (`0.4.4`) with `x-lab-router-secret` accepted as transition fallback.
+Router authentication: Cloud Run and Pages Functions fallback verify signed `X-Lab-Router-Token` JWTs (`ES256`, `https://lab.0trust.dev/.well-known/router-jwks.json`, `exp <= 60s`) via `@c2pig/lab-runtime` (`0.4.4`). The former shared secret is retired and no longer mounted.
+
+Cloud Run holds the first request after idle until `/healthz` passes; the shared Terraform module probes it every second to keep that wait short.
